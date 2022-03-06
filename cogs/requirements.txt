@@ -1,0 +1,10 @@
+discord 
+asyncio
+praw
+qrcode
+requests
+aiohttp
+urllib
+wikipedia
+pillow
+discordTogether
