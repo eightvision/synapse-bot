@@ -1,6 +1,6 @@
 # A Basic Discord Bot With Lot's of Features
 
-> Run this in command to install all necessary packages
+> Run this in shell to install all necessary packages
 ```bash
 pip install -r requirements.txt
 ```
