@@ -4,7 +4,7 @@
 ```bash
 pip install -r requirements.txt
 ```
-> Change your credeantials in [.env](.env) file
+> Change your credentials in [.env](.env) file
 
 ## Check out my discord bot [here](https://top.gg/bot/860523436224675861)
 
