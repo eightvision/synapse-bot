@@ -1,4 +1,4 @@
-# A Basic Discord Bot With Lot's of Features
+# A Basic Discord Bot With Lots of Features
 
 > Run this command in shell to install all necessary packages.
 ```bash
