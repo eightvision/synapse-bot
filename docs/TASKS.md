@@ -22,7 +22,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       `joke_api`. Gate: `b/meme`, `b/joke`, `b/lyrics`, `b/cat`, `b/wiki`.
 - [x] **Phase 7 — hybrid slash:** `hybrid_command` conversion, `tree.sync()`.
       Gate: slash mirrors respond in a test guild.
-- [ ] **Phase 8 — release docs:** README rewrite, changelog versioned,
+- [x] **Phase 8 — release docs:** README rewrite, changelog versioned,
       HANDOFF finalized, clean-room `uv sync` verification.
 
 ## Manual blockers (outside code)

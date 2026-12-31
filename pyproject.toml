@@ -2,7 +2,7 @@
 name = "synapse-bot"
 version = "0.2.0"
 description = "R.BSOD Discord bot, migrated to discord.py 2.7.1 (uv-managed)"
-readme = "readme.md"
+readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "aiohttp>=3.10",

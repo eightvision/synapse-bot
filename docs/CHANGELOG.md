@@ -5,11 +5,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### In progress
-- Migration to discord.py 2.7.1, uv-managed environment (Python 3.12),
-  hybrid prefix (`b/`) + slash commands. Executed phase-by-phase; see
-  `TASKS.md`. Each phase is a separate commit on
-  `migration/discord-py-2.7-uv`.
+### Manual follow-ups before go-live
+- Enable Message Content intent in the Developer Portal; rotate
+  token/Reddit secret (see `HANDOFF.md`).
+
+## [0.2.0] — 2026-12-31
+
+Discord.py 2.7.1 migration, executed phase-by-phase on
+`migration/discord-py-2.7-uv` (one gated commit per phase; see `TASKS.md`).
+
+### Added
+- uv-managed Python 3.12 environment (`pyproject.toml` + `uv.lock`,
+  `ruff`/`pytest` dev group); `.env.example` with renamed variables.
+- `config.Settings` + `bot.SynapseBot`: intents, async extension
+  loading in `setup_hook`, app-command sync, presence rotation,
+  async ready webhook.
+- Hybrid commands: every command is available as `b/<cmd>` and `/<cmd>`.
+- Docs: architecture, system design, implementation, tasks, handoff.
+
+### Changed
+- All cogs ported to discord.py 2.7 APIs (`display_avatar`, async
+  ban iteration, async reaction users, `async def setup()`); missing
+  `self` parameters and the always-truthy RPS check fixed.
+- Fun cog asyncified: aiohttp (cat/lyrics/joke), lazy Reddit via
+  `asyncio.to_thread`, `wikipedia-api` for `wiki`/`search`; files
+  written to memory (qr/color) instead of disk.
+- Owner gating from `OWNER_IDS` env instead of a hard-coded ID.
+
+### Removed
+- Flask keep-alive webserver, YouTube Together (`startYT`),
+  `wasted` (dead `some-random-api.ml`), runtime `pip install`,
+  `cogs/requirements.txt`, subprocess self-restart hack.
 
 ## [0.1.0] — upstream R.BSOD baseline (eightvision/R.BSOD, `master`)
 
