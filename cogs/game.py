@@ -11,20 +11,21 @@ class Game(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
     
-    @commands.command(name='tictactoe', aliases=['ttt'])
+    @commands.hybrid_command(name='tictactoe', aliases=['ttt'])
     async def ttt(self, ctx):
         """Play Tic-Tac-Toe"""
         await tictactoe.play_game(self.bot, ctx, chance_for_error=0.2)
     
-    @commands.command(name='toss', aliases=['flip'])
+    @commands.hybrid_command(name='toss', aliases=['flip'])
     async def toss(self, ctx):
         """Flips a Coin"""
         coin = ['+ heads', '- tails']
         await ctx.send(f"```diff\n{random.choice(coin)}\n```")
     
-    @commands.command(name='poll')
-    async def quickpoll(self, ctx, question, *options: str):
+    @commands.hybrid_command(name='poll')
+    async def quickpoll(self, ctx, question: str, *, options: str):
         """Create a quick poll[poll "question" choices]"""
+        options = tuple(options.split())
         if len(options) <= 1:
             await ctx.send('You need more than one option to make a poll!')
             return
@@ -47,7 +48,7 @@ class Game(commands.Cog):
         embed.set_footer(text='Poll ID: {}'.format(react_message.id))
         await react_message.edit(embed=embed)
 
-    @commands.command(name='rps', aliases=['rockpaperscissors'])
+    @commands.hybrid_command(name='rps', aliases=['rockpaperscissors'])
     async def rps(self, ctx):
         """Play Rock, Paper, Scissors game"""
         def check_win(p, b):
@@ -66,7 +67,11 @@ class Game(commands.Cog):
             bot_emoji = random.choice(reactions)
 
         def check(reaction, user):
-            return user != self.bot.user and user == ctx.author and (str(reaction.emoji) == '🌑' or '📄' or '✂')
+            return (
+                user != self.bot.user
+                and user == ctx.author
+                and str(reaction.emoji) in reactions
+            )
         try:
             reaction, _ = await self.bot.wait_for('reaction_add', timeout=10.0, check=check)
         except asyncio.TimeoutError:
@@ -81,16 +86,21 @@ class Game(commands.Cog):
             else:
                 await ctx.send("**I win :robot:**")
 
-    @commands.command(name='tally')
-    async def tally(self, ctx, pid):
+    @commands.hybrid_command(name='tally')
+    async def tally(self, ctx, pid: str):
         """Tally the created poll"""
-        poll_message = await ctx.message.channel.fetch_message(pid)
+        try:
+            pid_int = int(pid)
+        except ValueError:
+            await ctx.send('Poll ID must be a message ID number.')
+            return
+        poll_message = await ctx.message.channel.fetch_message(pid_int)
         if not poll_message.embeds:
             return
         embed = poll_message.embeds[0]
         if poll_message.author != self.bot.user:
             return
-        if not embed.footer.text.startswith('Poll ID:'):
+        if not embed.footer.text or not embed.footer.text.startswith('Poll ID:'):
             return
         unformatted_options = [x.strip() for x in embed.description.split('\n')]
         opt_dict = {x[:2]: x[3:] for x in unformatted_options} if unformatted_options[0][0] == '1' \
@@ -101,8 +111,8 @@ class Game(commands.Cog):
         tally = {x: 0 for x in opt_dict.keys()}
         for reaction in poll_message.reactions:
             if reaction.emoji in opt_dict.keys():
-                reactors = await reaction.users().flatten()
-                for reactor in reactors:
+                # 2.x: reaction.users() is an async iterator (.flatten() removed)
+                async for reactor in reaction.users():
                     if reactor.id not in voters:
                         tally[reaction.emoji] += 1
                         voters.append(reactor.id)
@@ -111,5 +121,5 @@ class Game(commands.Cog):
                 '\n'.join(['{}: {}'.format(opt_dict[key], tally[key]) for key in tally.keys()])
         await ctx.send(output)
 
-def setup(bot):
-    bot.add_cog(Game(bot))
+async def setup(bot):
+    await bot.add_cog(Game(bot))

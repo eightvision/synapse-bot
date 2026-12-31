@@ -1,17 +1,16 @@
-import requests
+"""Async Official Joke API client."""
 
-URL = 'https://official-joke-api.appspot.com/random_joke'
+import aiohttp
 
-
-def __check_valid_response_code(request):
-    if request.status_code == 200:
-        return request.json()
-
-    return False
+URL = "https://official-joke-api.appspot.com/random_joke"
 
 
-def get_joke():
-    request = requests.get(URL)
-    data = __check_valid_response_code(request)
-
-    return data
+async def get_joke() -> dict | None:
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
+            async with session.get(URL) as response:
+                if response.status != 200:
+                    return None
+                return await response.json()
+    except (aiohttp.ClientError, TimeoutError):
+        return None
