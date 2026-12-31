@@ -11,7 +11,7 @@ class owner(commands.Cog):
     
   @commands.command()
   @commands.check(check_if_it_is_me)
-  async def test(ctx):
+  async def test(self, ctx):  # phase-3: self required for 2.7 signature; logic ported in phase 4
       embed = discord.Embed(title="Help",
                             description="All commands are listed here")
       embed.set_author(
@@ -68,5 +68,5 @@ class owner(commands.Cog):
     embed.add_field(name="Aditya", value="Api's/Idea", inline=False)
     await ctx.send(embed=embed)
 
-def setup(client):
-  client.add_cog(owner(client))
+async def setup(client):
+  await client.add_cog(owner(client))

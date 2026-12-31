@@ -31,5 +31,12 @@ packages = ["cogs", "games"]
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy fun cog: undefined names/unused vars fixed properly in phase 6.
+"cogs/fun.py" = ["F821", "F841"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

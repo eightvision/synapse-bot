@@ -188,5 +188,5 @@ class help(commands.Cog):
                       inline=False)
       await ctx.send(embed=embed)
 
-def setup(client):
-  client.add_cog(help(client))
+async def setup(client):
+  await client.add_cog(help(client))

@@ -10,7 +10,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
 - [x] **Phase 2 — uv env:** `pyproject.toml` (Python 3.12, discord.py 2.7.1),
       `uv.lock`, `.python-version`, `.env.example`; delete
       `cogs/requirements.txt`. Gate: `uv lock --check && uv sync`.
-- [ ] **Phase 3 — core entrypoint:** `config.py` + `bot.py` + thin `main.py`,
+- [x] **Phase 3 — core entrypoint:** `config.py` + `bot.py` + thin `main.py`,
       async `setup_hook` extension loading, intents, presence task; mechanical
       `async def setup()` conversion in all cogs; delete `webserver/`.
       Gate: ruff + compileall + offline extension-load test.

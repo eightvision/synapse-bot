@@ -3,9 +3,14 @@
 ## Status
 Migration in progress on branch `migration/discord-py-2.7-uv`, executed
 phase-by-phase (one gated commit per phase — see `TASKS.md`).
-Phases 0–2 done: upstream `eightvision/R.BSOD` cloned into this repo
+Phases 0–3 done: upstream `eightvision/R.BSOD` cloned into this repo
 (`upstream` remote), docs seeded, uv env (Python 3.12, discord.py 2.7.1)
 locked and synced — `uv run python -c "import discord"` prints 2.7.1.
+Core entrypoint (`config.py`/`bot.py`/thin `main.py`, async extension
+loading, intents) landed; offline test loads all 6 cogs (28 prefix
+commands). Behaviour fixes per cog follow in Phases 4–6 — notably
+`cogs/fun.py` still has legacy logic behind import-safe stubs, and
+ruff `F821/F841` is per-file-ignored there until Phase 6.
 
 ## Target
 - discord.py **2.7.1**, Python **3.12**, **uv only** (`uv sync`,
@@ -22,7 +27,7 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Next: Phase 3 (core entrypoint; mechanical `async def setup()` conversion).
+1. Next: Phase 4 (moderation/info/owner port to 2.7 APIs).
 2. Manual: enable Message Content intent in Developer Portal.
 3. Manual: rotate token/Reddit secret — upstream history contains a
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).

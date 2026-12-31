@@ -6,20 +6,27 @@ import praw
 import aiohttp
 import qrcode
 import os
-import io
 import random
 from PIL import Image
-import wikipedia
+# NOTE(phase-3): import-time env/praw/wikipedia removed so the cog loads
+# offline; real lazy clients land in the fun-cog phase. `reddit`/`wikipedia`
+# names kept so existing command bodies import cleanly until then.
+wikipedia = None
 
 current_lang = "en"
 
-my_clientsec = os.environ['clientsec']
 
-my_clientid = os.environ['clientid']
+def _make_reddit():
+    client_id = os.environ.get("REDDIT_CLIENT_ID")
+    client_secret = os.environ.get("REDDIT_CLIENT_SECRET")
+    if not client_id or not client_secret:
+        return None
+    return praw.Reddit(
+        client_id=client_id, client_secret=client_secret, user_agent="Memes"
+    )
 
-reddit = praw.Reddit(client_id=my_clientid,
-                     client_secret=my_clientsec,
-                     user_agent='Memes')
+
+reddit = _make_reddit()
                      
 class fun(commands.Cog):
 
@@ -231,7 +238,7 @@ class fun(commands.Cog):
     embed.set_footer(text="")
     await ctx.send(embed=embed)
   
-def setup(client):
-  client.add_cog(fun(client))
+async def setup(client):
+  await client.add_cog(fun(client))
 
 

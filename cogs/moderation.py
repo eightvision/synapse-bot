@@ -81,5 +81,5 @@ class moderation(commands.Cog):
       await ctx.send(f'User {member} has been kicked by {ctx.author}')
 
 
-def setup(client):
-  client.add_cog(moderation(client))
+async def setup(client):
+  await client.add_cog(moderation(client))
