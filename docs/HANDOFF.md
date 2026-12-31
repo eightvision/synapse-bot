@@ -27,7 +27,10 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Next: Phase 6 (fun cog async rewrite; remove its ruff per-file ignore).
+1. Next: Phase 7 (hybrid slash conversion; redo help as hybrid).
+2. Known upstream issue: official-joke-api.appspot.com currently returns
+   HTTP 503 — `b/joke` degrades gracefully ("service unavailable") until
+   it recovers. Wikipedia search/page verified live against wikipedia-api.
 2. Manual: enable Message Content intent in Developer Portal.
 3. Manual: rotate token/Reddit secret — upstream history contains a
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).

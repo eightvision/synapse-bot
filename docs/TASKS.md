@@ -18,7 +18,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       `IMPLEMENTATION.md`). Gate: imports + `b/ping`, `b/whois` smoke test.
 - [x] **Phase 5 — game/help:** reaction iteration, RPS check fix, tictactoe
       verified. Gate: `b/ttt`, `b/rps`, `b/poll`/`b/tally`, `b/help`.
-- [ ] **Phase 6 — fun:** async HTTP, lazy Reddit, dead APIs dropped, async
+- [x] **Phase 6 — fun:** async HTTP, lazy Reddit, dead APIs dropped, async
       `joke_api`. Gate: `b/meme`, `b/joke`, `b/lyrics`, `b/cat`, `b/wiki`.
 - [ ] **Phase 7 — hybrid slash:** `hybrid_command` conversion, `tree.sync()`.
       Gate: slash mirrors respond in a test guild.
