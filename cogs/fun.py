@@ -26,7 +26,7 @@ async def _get_json(url: str):
 
 
 def _wiki():
-    return wikipediaapi.Wikipedia(language="en", user_agent="R.BSOD (synapse-bot)")
+    return wikipediaapi.Wikipedia(language="en", user_agent="Synapse (synapse-bot)")
 
 
 class fun(commands.Cog):
@@ -42,7 +42,7 @@ class fun(commands.Cog):
             self._reddit = praw.Reddit(
                 client_id=settings.reddit_client_id,
                 client_secret=settings.reddit_client_secret,
-                user_agent="R.BSOD synapse-bot",
+                user_agent="Synapse",
             )
         return self._reddit
 

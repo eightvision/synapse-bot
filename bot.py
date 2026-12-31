@@ -69,7 +69,7 @@ class SynapseBot(commands.Bot):
 
     async def _post_ready_webhook(self) -> None:
         payload = {
-            "username": "R.BSOD Logger",
+            "username": "Synapse Logger",
             "embeds": [
                 {
                     "title": "BOT IS ONLINE AND READY : cogs loaded successfully!",

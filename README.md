@@ -1,4 +1,4 @@
-# R.BSOD — Discord bot (synapse-bot)
+# Synapse — Discord bot
 
 A Discord bot with fun, games, moderation, and utility commands —
 migrated to **discord.py 2.7.1** on **Python 3.12**, managed with

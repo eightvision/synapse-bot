@@ -22,7 +22,7 @@ class owner(commands.Cog):
     @commands.check(_is_owner)
     async def test(self, ctx):
         embed = discord.Embed(title="Help", description="All commands are listed here")
-        embed.set_author(name="R.BSOD", icon_url=AVATAR_URL)
+        embed.set_author(name="Synapse", icon_url=AVATAR_URL)
         embed.set_thumbnail(url=AVATAR_URL)
         embed.add_field(
             name="Moderation",
@@ -38,12 +38,12 @@ class owner(commands.Cog):
         embed.set_footer(text=f"Requested by {ctx.author}")
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command(aliases=["server"], help="Info about servers R.BSOD is in")
+    @commands.hybrid_command(aliases=["server"], help="Info about servers Synapse is in")
     @commands.check(_is_owner)
     async def servers(self, ctx):
-        """Info about servers R.BSOD is in"""
+        """Info about servers Synapse is in"""
         guilds = sorted(self.bot.guilds, key=lambda x: x.member_count or 0, reverse=True)
-        await ctx.send("***Top servers with R.BSOD:***")
+        await ctx.send("***Top servers with Synapse:***")
         for x in guilds[:5]:
             icon = x.icon.url if x.icon else "no icon"
             await ctx.send(
@@ -52,7 +52,7 @@ class owner(commands.Cog):
             )
         total = sum(x.member_count or 0 for x in guilds)
         await ctx.send(
-            f"**Total number of R.BSOD users:** ***{total}***!\n"
+            f"**Total number of Synapse users:** ***{total}***!\n"
             f"**Number of servers:** ***{len(guilds)}***!"
         )
 

@@ -61,7 +61,7 @@ class help(commands.Cog):
             description="For more info type /help {command name} — or use /help with a topic",
             color=discord.Colour.purple(),
         )
-        embed.set_author(name="R.BSOD", icon_url=AVATAR_URL)
+        embed.set_author(name="Synapse", icon_url=AVATAR_URL)
         embed.set_thumbnail(url=AVATAR_URL)
         embed.add_field(
             name="Moderation",
