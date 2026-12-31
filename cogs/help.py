@@ -7,36 +7,36 @@ AVATAR_URL = (
     "bf3d9ab1642241ad2022068dc408c62c.webp?width=613&height=613"
 )
 
-# topic -> usage text (shown for `b/help <topic>` and `/help topic:<topic>`)
+# topic -> usage text (shown for `/help <topic>` and `/help topic:<topic>`)
 TOPICS = {
-    "color": "b/color hex — or no argument for a random color",
-    "poll": 'b/poll "question" choice1 choice2 ... then `b/tally <message-id>`',
-    "lyrics": "b/lyrics {artist} {song title}",
-    "wiki": "b/wiki {wikipedia article name}",
-    "search": "b/search {terms}, then b/wiki {a result}",
-    "mute": "b/mute {@mention} {reason}",
-    "unmute": "b/unmute @mention",
-    "ban": "b/ban {@mention} {reason}",
-    "kick": "b/kick {@mention} {reason}",
-    "unban": "b/unban {username}",
-    "clear": "b/clear {amount} (alias: b/c)",
-    "whois": "b/whois {@mention} — defaults to you",
-    "qr": "b/qr {link or text}",
-    "emojify": "b/emojify {text}",
-    "cat": "b/cat — random cat picture",
-    "meme": "b/meme — random r/memes post (needs Reddit config)",
-    "joke": "b/joke — random joke",
-    "me_irl": "b/me_irl — random meme",
-    "ping": "b/ping — bot latency",
-    "tictactoe": "b/ttt — play tic-tac-toe (reply `row,col`, or `exit`)",
-    "rps": "b/rps — rock paper scissors (react to play)",
-    "toss": "b/flip — flip a coin",
-    "tally": "b/tally {poll message id}",
+    "color": "/color hex — or no argument for a random color",
+    "poll": '/poll "question" choice1 choice2 ... then `/tally <message-id>`',
+    "lyrics": "/lyrics {artist} {song title}",
+    "wiki": "/wiki {wikipedia article name}",
+    "search": "/search {terms}, then /wiki {a result}",
+    "mute": "/mute {@mention} {reason}",
+    "unmute": "/unmute @mention",
+    "ban": "/ban {@mention} {reason}",
+    "kick": "/kick {@mention} {reason}",
+    "unban": "/unban {username}",
+    "clear": "/clear {amount} (alias: /c)",
+    "whois": "/whois {@mention} — defaults to you",
+    "qr": "/qr {link or text}",
+    "emojify": "/emojify {text}",
+    "cat": "/cat — random cat picture",
+    "meme": "/meme — random r/memes post (needs Reddit config)",
+    "joke": "/joke — random joke",
+    "me_irl": "/me_irl — random meme",
+    "ping": "/ping — bot latency",
+    "tictactoe": "/ttt — play tic-tac-toe (reply `row,col`, or `exit`)",
+    "rps": "/rps — rock paper scissors (react to play)",
+    "toss": "/flip — flip a coin",
+    "tally": "/tally {poll message id}",
 }
 
 
 class help(commands.Cog):
-    """Help (the former `b/help <command>` group is now one hybrid command)."""
+    """Help (the former `/help <command>` group is now one hybrid command)."""
 
     def __init__(self, bot):
         self.bot = bot
@@ -58,7 +58,7 @@ class help(commands.Cog):
 
         embed = discord.Embed(
             title="Help",
-            description="For more info type b/help {command name} — or use /help with a topic",
+            description="For more info type /help {command name} — or use /help with a topic",
             color=discord.Colour.purple(),
         )
         embed.set_author(name="R.BSOD", icon_url=AVATAR_URL)

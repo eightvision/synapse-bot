@@ -5,9 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Slash-only mode for now: prefix processing disabled
+  (`SynapseBot.process_commands` override) and no privileged intents
+  requested, so the bot starts without the Developer Portal Message
+  Content toggle. Reversible in `bot.py`.
+
 ### Manual follow-ups before go-live
-- Enable Message Content intent in the Developer Portal; rotate
-  token/Reddit secret (see `HANDOFF.md`).
+- Rotate token/Reddit secret (see `HANDOFF.md`); re-enable prefixes
+  only together with the Message Content portal toggle.
 
 ## [0.2.0] — 2026-12-31
 

@@ -21,10 +21,10 @@ def main() -> None:
         SynapseBot(settings).run(settings.token, log_handler=None)
     except discord.PrivilegedIntentsRequired:
         raise SystemExit(
-            "Discord rejected the privileged Message Content intent.\n"
-            "Enable it in the Developer Portal: your application -> Bot ->\n"
-            "Privileged Gateway Intents -> 'Message Content Intent', then restart.\n"
-            "(Resetting the token does not enable this toggle.)"
+            "Discord rejected a requested privileged gateway intent.\n"
+            "The bot currently requests none, so check the Developer Portal\n"
+            "application settings, or re-enable in code only with the\n"
+            "corresponding portal toggle enabled."
         ) from None
 
 

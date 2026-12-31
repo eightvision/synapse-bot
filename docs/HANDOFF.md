@@ -29,7 +29,10 @@ uv run python main.py
 2. Known upstream issue: official-joke-api.appspot.com currently returns
    HTTP 503 — `b/joke` degrades gracefully ("service unavailable") until
    it recovers. Wikipedia search/page verified live against wikipedia-api.
-3. Manual: enable Message Content intent in Developer Portal.
+3. Prefixes disabled for now (slash-only, no privileged intents); to
+   restore them, enable Message Content intent in the Developer Portal,
+   set `intents.message_content = True`, and remove the
+   `process_commands` override in `bot.py`.
 4. Manual: rotate token/Reddit secret — upstream history contains a
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).
 

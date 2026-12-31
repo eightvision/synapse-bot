@@ -27,13 +27,25 @@ class SynapseBot(commands.Bot):
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         intents = discord.Intents.default()
-        intents.message_content = True  # privileged: enable in the Developer Portal
+        # Slash-only for now: no privileged intents requested, so the bot
+        # starts without the Developer Portal Message Content toggle.
+        # To restore prefixes: set message_content=True (and enable the
+        # portal toggle) and remove the process_commands override below.
+        intents.message_content = False
         intents.guild_reactions = True
         super().__init__(
             command_prefix=commands.when_mentioned_or("b/"),
             intents=intents,
             help_command=None,  # custom help lives in cogs/help.py
         )
+
+    async def process_commands(self, message) -> None:
+        """Slash-only mode: ignore prefix messages entirely.
+
+        Hybrid commands still register as app commands, so `/...` works;
+        `b/...` messages are intentionally not processed for now.
+        """
+        return
 
     async def setup_hook(self) -> None:
         for ext in EXTENSIONS:
@@ -74,7 +86,7 @@ class SynapseBot(commands.Bot):
 
     @tasks.loop(seconds=30)
     async def _presence_loop(self) -> None:
-        statuses = [f"Playing with {len(self.guilds)} servers", "b/help"]
+        statuses = [f"Playing with {len(self.guilds)} servers", "/help"]
         await self.change_presence(activity=discord.Game(name=random.choice(statuses)))
 
     @_presence_loop.before_loop

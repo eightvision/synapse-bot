@@ -4,8 +4,9 @@ A Discord bot with fun, games, moderation, and utility commands —
 migrated to **discord.py 2.7.1** on **Python 3.12**, managed with
 [uv](https://docs.astral.sh/uv/) only (no pip / venv / requirements.txt).
 
-Commands work both ways: prefix `b/<command>` and as slash commands
-(`/help`, `/ping`, …). Owner commands are gated by the `OWNER_IDS` env var.
+Commands are currently **slash-only** (`/help`, `/ping`, …); prefix
+commands are disabled for now (see `SynapseBot.process_commands`).
+Owner commands are gated by the `OWNER_IDS` env var.
 
 ## Setup
 
@@ -22,9 +23,9 @@ uv run python main.py
 `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (only for `b/meme`), `OWNER_IDS`
 (comma-separated user IDs).
 
-> **Developer Portal:** enable the **Message Content** privileged intent
-> for your bot application, or prefix commands will not respond
-> (slash commands still work).
+> **Developer Portal:** no privileged intents are required in slash-only
+> mode. (Re-enabling prefixes later needs the Message Content intent
+> both in code and in the portal.)
 
 ## Commands
 
