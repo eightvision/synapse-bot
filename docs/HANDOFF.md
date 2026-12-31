@@ -37,7 +37,7 @@ uv run python main.py
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).
 
 ## Key decisions
-- Clone, not fork: `eightvision/R.BSOD` is owned by the logged-in
+- Clone, not fork: `eightvision/synapse-bot` (formerly R.BSOD) is owned by the logged-in
   account, so `gh repo fork` to self is impossible.
 - Intermediate commits stay importable: Phase 3 converts all cog
   `setup()`s mechanically; behaviour fixes land per-cog in Phases 4–6.

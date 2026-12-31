@@ -43,7 +43,7 @@ Discord.py 2.7.1 migration, executed phase-by-phase on
   `wasted` (dead `some-random-api.ml`), runtime `pip install`,
   `cogs/requirements.txt`, subprocess self-restart hack.
 
-## [0.1.0] — upstream R.BSOD baseline (eightvision/R.BSOD, `master`)
+## [0.1.0] — upstream baseline (eightvision/synapse-bot, formerly R.BSOD; `master`)
 
 Imported 2026-12-31 as phase 0 of the migration. Upstream history:
 

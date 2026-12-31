@@ -38,7 +38,7 @@ uv run python main.py
 
 ## Migration notes
 
-This repo is the former `eightvision/R.BSOD`, modernized phase-by-phase
+This repo is `eightvision/synapse-bot` (formerly R.BSOD), modernized phase-by-phase
 (see `docs/TASKS.md` and `docs/CHANGELOG.md`). Removed as dead:
 the Flask keep-alive server, YouTube Together (`startYT`), and the
 `wasted` command (`some-random-api.ml` is defunct).

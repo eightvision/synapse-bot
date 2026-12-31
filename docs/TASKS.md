@@ -3,7 +3,7 @@
 Branch `migration/discord-py-2.7-uv`. One commit per phase, each gated
 before commit. `git revert <phase-commit>` rolls back a single phase.
 
-- [x] **Phase 0 — baseline:** clone `eightvision/R.BSOD`, `origin`→`upstream`,
+- [x] **Phase 0 — baseline:** clone `eightvision/synapse-bot` (formerly R.BSOD), `origin`→`upstream`,
       `.gitignore`, branch created.
 - [x] **Phase 1 — docs:** this file + `CHANGELOG/ARCHITECTURE/SYSTEM_DESIGN/
       IMPLEMENTATION/HANDOFF.md` seeded.

@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (upstream R.BSOD baseline)
+## Current (upstream baseline, formerly R.BSOD)
 
 ```
 main.py ── sync load_extension() ──► cogs/{fun,game,help,info,moderation,owner}.py
