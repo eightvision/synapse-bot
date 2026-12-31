@@ -66,7 +66,11 @@ class Game(commands.Cog):
             bot_emoji = random.choice(reactions)
 
         def check(reaction, user):
-            return user != self.bot.user and user == ctx.author and (str(reaction.emoji) == '🌑' or '📄' or '✂')
+            return (
+                user != self.bot.user
+                and user == ctx.author
+                and str(reaction.emoji) in reactions
+            )
         try:
             reaction, _ = await self.bot.wait_for('reaction_add', timeout=10.0, check=check)
         except asyncio.TimeoutError:
@@ -82,15 +86,20 @@ class Game(commands.Cog):
                 await ctx.send("**I win :robot:**")
 
     @commands.command(name='tally')
-    async def tally(self, ctx, pid):
+    async def tally(self, ctx, pid: str):
         """Tally the created poll"""
-        poll_message = await ctx.message.channel.fetch_message(pid)
+        try:
+            pid_int = int(pid)
+        except ValueError:
+            await ctx.send('Poll ID must be a message ID number.')
+            return
+        poll_message = await ctx.message.channel.fetch_message(pid_int)
         if not poll_message.embeds:
             return
         embed = poll_message.embeds[0]
         if poll_message.author != self.bot.user:
             return
-        if not embed.footer.text.startswith('Poll ID:'):
+        if not embed.footer.text or not embed.footer.text.startswith('Poll ID:'):
             return
         unformatted_options = [x.strip() for x in embed.description.split('\n')]
         opt_dict = {x[:2]: x[3:] for x in unformatted_options} if unformatted_options[0][0] == '1' \
@@ -101,8 +110,8 @@ class Game(commands.Cog):
         tally = {x: 0 for x in opt_dict.keys()}
         for reaction in poll_message.reactions:
             if reaction.emoji in opt_dict.keys():
-                reactors = await reaction.users().flatten()
-                for reactor in reactors:
+                # 2.x: reaction.users() is an async iterator (.flatten() removed)
+                async for reactor in reaction.users():
                     if reactor.id not in voters:
                         tally[reaction.emoji] += 1
                         voters.append(reactor.id)

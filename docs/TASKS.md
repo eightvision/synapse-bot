@@ -16,7 +16,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       Gate: ruff + compileall + offline extension-load test.
 - [x] **Phase 4 — simple cogs:** moderation/info/owner fixes (see
       `IMPLEMENTATION.md`). Gate: imports + `b/ping`, `b/whois` smoke test.
-- [ ] **Phase 5 — game/help:** reaction iteration, RPS check fix, tictactoe
+- [x] **Phase 5 — game/help:** reaction iteration, RPS check fix, tictactoe
       verified. Gate: `b/ttt`, `b/rps`, `b/poll`/`b/tally`, `b/help`.
 - [ ] **Phase 6 — fun:** async HTTP, lazy Reddit, dead APIs dropped, async
       `joke_api`. Gate: `b/meme`, `b/joke`, `b/lyrics`, `b/cat`, `b/wiki`.

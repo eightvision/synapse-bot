@@ -27,7 +27,7 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Next: Phase 5 (game/help reaction fixes).
+1. Next: Phase 6 (fun cog async rewrite; remove its ruff per-file ignore).
 2. Manual: enable Message Content intent in Developer Portal.
 3. Manual: rotate token/Reddit secret — upstream history contains a
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).

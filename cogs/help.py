@@ -3,8 +3,8 @@ from discord.ext import commands
 
 class help(commands.Cog):
 
-  def __init__(self, client):
-    self.client = client
+  def __init__(self, bot):
+    self.bot = bot
 
 
   @commands.group(invoke_without_command=True)
@@ -29,7 +29,7 @@ class help(commands.Cog):
     embed.add_field(
         name="Fun",
         value=
-        "| `emojify` | `poll`,`tally` | `meme`| `me_irl` | `joke` | `color` | `wasted` | `lyrics` | `startYT` | `wiki ` | `search` | `qr` | `cat` |",
+        "| `emojify` | `poll`,`tally` | `meme`| `me_irl` | `joke` | `color` | `lyrics` | `wiki ` | `search` | `qr` | `cat` |",
         inline=False)
     embed.add_field(name="Information",
                     value="| `whois` | `ping` |",
@@ -41,14 +41,7 @@ class help(commands.Cog):
     await ctx.send(embed=embed)
 
 
-  @help.command()
-  async def startYT(self, ctx):
-      embed = discord.Embed(color=0x01e477)
-      embed.add_field(name="How to use startYT",
-                      value="Join a vc then type the command",
-                      inline=False)
-      await ctx.send(embed=embed)
-
+  # startYT help removed: the YouTube Together command was dropped in phase 3.
 
   @help.command()
   async def color(self, ctx):
@@ -188,5 +181,5 @@ class help(commands.Cog):
                       inline=False)
       await ctx.send(embed=embed)
 
-async def setup(client):
-  await client.add_cog(help(client))
+async def setup(bot):
+  await bot.add_cog(help(bot))
