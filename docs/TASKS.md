@@ -14,7 +14,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       async `setup_hook` extension loading, intents, presence task; mechanical
       `async def setup()` conversion in all cogs; delete `webserver/`.
       Gate: ruff + compileall + offline extension-load test.
-- [ ] **Phase 4 — simple cogs:** moderation/info/owner fixes (see
+- [x] **Phase 4 — simple cogs:** moderation/info/owner fixes (see
       `IMPLEMENTATION.md`). Gate: imports + `b/ping`, `b/whois` smoke test.
 - [ ] **Phase 5 — game/help:** reaction iteration, RPS check fix, tictactoe
       verified. Gate: `b/ttt`, `b/rps`, `b/poll`/`b/tally`, `b/help`.

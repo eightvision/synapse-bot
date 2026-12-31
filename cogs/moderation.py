@@ -1,85 +1,96 @@
 import discord
 from discord.ext import commands
 
+
 class moderation(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
 
-  def __init__(self, client):
-    self.client = client
-  
-  @commands.command(aliases=['c'])
-  @commands.has_permissions(manage_messages=True)
-  async def clear(ctx, amount=2):
-    await ctx.channel.purge(limit=amount)
+    @commands.command(aliases=["c"])
+    @commands.has_permissions(manage_messages=True)
+    async def clear(self, ctx, amount: int = 2):
+        await ctx.channel.purge(limit=amount)
 
-  @commands.command()
-  @commands.has_permissions(ban_members=True)
-  async def unban(ctx, *, username: str):
-    try:
-        banlist = await ctx.guild.bans()
-    except discord.errors.Forbidden:
-        await ctx.send("You don't have ban perms!")
-        return
-    user = None
-    for ban in banlist:
-        if ban.user.name == username:
-            user = ban.user
-    if user is None:
-        await ctx.reply("User Not found")
-        return
-    await ctx.guild.unban(user)
-    await ctx.send(f"Unbanned! {username}")
+    @commands.command()
+    @commands.has_permissions(ban_members=True)
+    async def unban(self, ctx, *, username: str):
+        user = None
+        try:
+            async for ban in ctx.guild.bans():
+                if ban.user.name == username:
+                    user = ban.user
+                    break
+        except discord.errors.Forbidden:
+            await ctx.send("You don't have ban perms!")
+            return
+        if user is None:
+            await ctx.reply("User Not found")
+            return
+        await ctx.guild.unban(user)
+        await ctx.send(f"Unbanned! {username}")
 
-  @commands.command(description="Mutes the specified user.")
-  @commands.has_permissions(manage_messages=True)
-  async def mute(ctx, member: discord.Member, *, reason=None):
-    guild = ctx.guild
-    mutedRole = discord.utils.get(guild.roles, name="Muted")
+    @commands.command(description="Mutes the specified user.")
+    @commands.has_permissions(manage_messages=True)
+    async def mute(self, ctx, member: discord.Member, *, reason: str | None = None):
+        guild = ctx.guild
+        muted_role = discord.utils.get(guild.roles, name="Muted")
+        if not muted_role:
+            muted_role = await guild.create_role(name="Muted")
+            for channel in guild.channels:
+                try:
+                    await channel.set_permissions(
+                        muted_role,
+                        speak=False,
+                        send_messages=False,
+                        read_message_history=True,
+                        read_messages=False,
+                    )
+                except (discord.errors.Forbidden, discord.errors.InvalidData):
+                    continue
+        embed = discord.Embed(
+            title="muted",
+            description=f"{member.mention} was muted ",
+            colour=discord.Colour.light_gray(),
+        )
+        embed.add_field(name="reason:", value=reason, inline=False)
+        await ctx.send(embed=embed)
+        await member.add_roles(muted_role, reason=reason)
+        try:
+            await member.send(f" you have been muted from: {guild.name} reason: {reason}")
+        except discord.errors.HTTPException:
+            pass  # closed DMs must not fail the moderation action
 
-    if not mutedRole:
-        mutedRole = await guild.create_role(name="Muted")
+    @commands.command(description="Unmutes a specified user.")
+    @commands.has_permissions(manage_messages=True)
+    async def unmute(self, ctx, member: discord.Member):
+        muted_role = discord.utils.get(ctx.guild.roles, name="Muted")
+        if muted_role is None:
+            await ctx.send("There is no Muted role in this server.")
+            return
+        await member.remove_roles(muted_role)
+        try:
+            await member.send(f" you have unmuted from: - {ctx.guild.name}")
+        except discord.errors.HTTPException:
+            pass
+        embed = discord.Embed(
+            title="unmute",
+            description=f" unmuted-{member.mention}",
+            colour=discord.Colour.light_gray(),
+        )
+        await ctx.send(embed=embed)
 
-        for channel in guild.channels:
-            await channel.set_permissions(mutedRole,
-                                          speak=False,
-                                          send_messages=False,
-                                          read_message_history=True,
-                                          read_messages=False)
-    embed = discord.Embed(title="muted",
-                          description=f"{member.mention} was muted ",
-                          colour=discord.Colour.light_gray())
-    embed.add_field(name="reason:", value=reason, inline=False)
-    await ctx.send(embed=embed)
-    await member.add_roles(mutedRole, reason=reason)
-    await member.send(
-        f" you have been muted from: {guild.name} reason: {reason}")
+    @commands.command()
+    @commands.has_permissions(ban_members=True)
+    async def ban(self, ctx, member: discord.Member, *, reason: str | None = None):
+        await member.ban(reason=reason)
+        await ctx.send(f"User {member} has been banned by {ctx.author}")
 
-
-  @commands.command(description="Unmutes a specified user.")
-  @commands.has_permissions(manage_messages=True)
-  async def unmute(ctx, member: discord.Member):
-    mutedRole = discord.utils.get(ctx.guild.roles, name="Muted")
-
-    await member.remove_roles(mutedRole)
-    await member.send(f" you have unmuted from: - {ctx.guild.name}")
-    embed = discord.Embed(title="unmute",
-                          description=f" unmuted-{member.mention}",
-                          colour=discord.Colour.light_gray())
-    await ctx.send(embed=embed)
-
-
-  @commands.command()
-  @commands.has_permissions(ban_members=True)
-  async def ban(ctx, member: discord.Member, *, reason=None):
-      await member.ban(reason=reason)
-      await ctx.send(f'User {member} has been banned by {ctx.author}')
+    @commands.command()
+    @commands.has_permissions(kick_members=True)
+    async def kick(self, ctx, member: discord.Member, *, reason: str | None = None):
+        await member.kick(reason=reason)
+        await ctx.send(f"User {member} has been kicked by {ctx.author}")
 
 
-  @commands.command()
-  @commands.has_permissions(kick_members=True)
-  async def kick(self, ctx, member: discord.Member, *, reason=None):
-      await member.kick(reason=reason)
-      await ctx.send(f'User {member} has been kicked by {ctx.author}')
-
-
-async def setup(client):
-  await client.add_cog(moderation(client))
+async def setup(bot):
+    await bot.add_cog(moderation(bot))
