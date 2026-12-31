@@ -39,6 +39,11 @@ class SynapseBot(commands.Bot):
             help_command=None,  # custom help lives in cogs/help.py
         )
 
+    @property
+    def avatar_url(self) -> str:
+        """The bot's own avatar URL (for embed author/thumbnail icons)."""
+        return self.user.display_avatar.url if self.user else ""
+
     async def process_commands(self, message) -> None:
         """Slash-only mode: ignore prefix messages entirely.
 

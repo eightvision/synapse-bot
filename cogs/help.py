@@ -1,12 +1,6 @@
 import discord
 from discord.ext import commands
 
-AVATAR_URL = (
-    "https://images-ext-1.discordapp.net/external/s1O1PcLoYLRmTrA7aWd_v5fUyC306aqv6nQIlufJY-Y/"
-    "%3Fsize%3D4096/https/cdn.discordapp.com/avatars/860523436224675861/"
-    "bf3d9ab1642241ad2022068dc408c62c.webp?width=613&height=613"
-)
-
 # topic -> usage text (shown for `/help <topic>` and `/help topic:<topic>`)
 TOPICS = {
     "color": "/color hex — or no argument for a random color",
@@ -61,8 +55,8 @@ class help(commands.Cog):
             description="For more info type /help {command name} — or use /help with a topic",
             color=discord.Colour.purple(),
         )
-        embed.set_author(name="Synapse", icon_url=AVATAR_URL)
-        embed.set_thumbnail(url=AVATAR_URL)
+        embed.set_author(name="Synapse", icon_url=self.bot.avatar_url)
+        embed.set_thumbnail(url=self.bot.avatar_url)
         embed.add_field(
             name="Moderation",
             value="| `kick` | `ban` | `unban` | `mute` | `unmute` | `clear | c` |",
