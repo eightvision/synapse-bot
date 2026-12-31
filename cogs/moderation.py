@@ -6,12 +6,12 @@ class moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(aliases=["c"])
+    @commands.hybrid_command(aliases=["c"])
     @commands.has_permissions(manage_messages=True)
     async def clear(self, ctx, amount: int = 2):
         await ctx.channel.purge(limit=amount)
 
-    @commands.command()
+    @commands.hybrid_command()
     @commands.has_permissions(ban_members=True)
     async def unban(self, ctx, *, username: str):
         user = None
@@ -29,7 +29,7 @@ class moderation(commands.Cog):
         await ctx.guild.unban(user)
         await ctx.send(f"Unbanned! {username}")
 
-    @commands.command(description="Mutes the specified user.")
+    @commands.hybrid_command(description="Mutes the specified user.")
     @commands.has_permissions(manage_messages=True)
     async def mute(self, ctx, member: discord.Member, *, reason: str | None = None):
         guild = ctx.guild
@@ -60,7 +60,7 @@ class moderation(commands.Cog):
         except discord.errors.HTTPException:
             pass  # closed DMs must not fail the moderation action
 
-    @commands.command(description="Unmutes a specified user.")
+    @commands.hybrid_command(description="Unmutes a specified user.")
     @commands.has_permissions(manage_messages=True)
     async def unmute(self, ctx, member: discord.Member):
         muted_role = discord.utils.get(ctx.guild.roles, name="Muted")
@@ -79,13 +79,13 @@ class moderation(commands.Cog):
         )
         await ctx.send(embed=embed)
 
-    @commands.command()
+    @commands.hybrid_command()
     @commands.has_permissions(ban_members=True)
     async def ban(self, ctx, member: discord.Member, *, reason: str | None = None):
         await member.ban(reason=reason)
         await ctx.send(f"User {member} has been banned by {ctx.author}")
 
-    @commands.command()
+    @commands.hybrid_command()
     @commands.has_permissions(kick_members=True)
     async def kick(self, ctx, member: discord.Member, *, reason: str | None = None):
         await member.kick(reason=reason)

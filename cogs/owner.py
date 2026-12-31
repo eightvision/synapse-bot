@@ -18,7 +18,7 @@ class owner(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command()
+    @commands.hybrid_command()
     @commands.check(_is_owner)
     async def test(self, ctx):
         embed = discord.Embed(title="Help", description="All commands are listed here")
@@ -38,7 +38,7 @@ class owner(commands.Cog):
         embed.set_footer(text=f"Requested by {ctx.author}")
         await ctx.send(embed=embed)
 
-    @commands.command(aliases=["server"], help="Info about servers R.BSOD is in")
+    @commands.hybrid_command(aliases=["server"], help="Info about servers R.BSOD is in")
     @commands.check(_is_owner)
     async def servers(self, ctx):
         """Info about servers R.BSOD is in"""
@@ -56,7 +56,7 @@ class owner(commands.Cog):
             f"**Number of servers:** ***{len(guilds)}***!"
         )
 
-    @commands.command()
+    @commands.hybrid_command()
     async def devs(self, ctx):
         embed = discord.Embed(title="Credits", description="Thanks to all", color=0x00FFBF)
         embed.add_field(name="Blue_Screen_of_Death", value="Main Developer", inline=False)

@@ -27,7 +27,7 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Next: Phase 7 (hybrid slash conversion; redo help as hybrid).
+1. Next: Phase 8 (release docs + clean-room verification).
 2. Known upstream issue: official-joke-api.appspot.com currently returns
    HTTP 503 — `b/joke` degrades gracefully ("service unavailable") until
    it recovers. Wikipedia search/page verified live against wikipedia-api.

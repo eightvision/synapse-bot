@@ -11,20 +11,21 @@ class Game(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
     
-    @commands.command(name='tictactoe', aliases=['ttt'])
+    @commands.hybrid_command(name='tictactoe', aliases=['ttt'])
     async def ttt(self, ctx):
         """Play Tic-Tac-Toe"""
         await tictactoe.play_game(self.bot, ctx, chance_for_error=0.2)
     
-    @commands.command(name='toss', aliases=['flip'])
+    @commands.hybrid_command(name='toss', aliases=['flip'])
     async def toss(self, ctx):
         """Flips a Coin"""
         coin = ['+ heads', '- tails']
         await ctx.send(f"```diff\n{random.choice(coin)}\n```")
     
-    @commands.command(name='poll')
-    async def quickpoll(self, ctx, question, *options: str):
+    @commands.hybrid_command(name='poll')
+    async def quickpoll(self, ctx, question: str, *, options: str):
         """Create a quick poll[poll "question" choices]"""
+        options = tuple(options.split())
         if len(options) <= 1:
             await ctx.send('You need more than one option to make a poll!')
             return
@@ -47,7 +48,7 @@ class Game(commands.Cog):
         embed.set_footer(text='Poll ID: {}'.format(react_message.id))
         await react_message.edit(embed=embed)
 
-    @commands.command(name='rps', aliases=['rockpaperscissors'])
+    @commands.hybrid_command(name='rps', aliases=['rockpaperscissors'])
     async def rps(self, ctx):
         """Play Rock, Paper, Scissors game"""
         def check_win(p, b):
@@ -85,7 +86,7 @@ class Game(commands.Cog):
             else:
                 await ctx.send("**I win :robot:**")
 
-    @commands.command(name='tally')
+    @commands.hybrid_command(name='tally')
     async def tally(self, ctx, pid: str):
         """Tally the created poll"""
         try:

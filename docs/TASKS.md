@@ -20,7 +20,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       verified. Gate: `b/ttt`, `b/rps`, `b/poll`/`b/tally`, `b/help`.
 - [x] **Phase 6 — fun:** async HTTP, lazy Reddit, dead APIs dropped, async
       `joke_api`. Gate: `b/meme`, `b/joke`, `b/lyrics`, `b/cat`, `b/wiki`.
-- [ ] **Phase 7 — hybrid slash:** `hybrid_command` conversion, `tree.sync()`.
+- [x] **Phase 7 — hybrid slash:** `hybrid_command` conversion, `tree.sync()`.
       Gate: slash mirrors respond in a test guild.
 - [ ] **Phase 8 — release docs:** README rewrite, changelog versioned,
       HANDOFF finalized, clean-room `uv sync` verification.
