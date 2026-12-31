@@ -3,8 +3,9 @@
 ## Status
 Migration in progress on branch `migration/discord-py-2.7-uv`, executed
 phase-by-phase (one gated commit per phase — see `TASKS.md`).
-Phases 0–1 done: upstream `eightvision/R.BSOD` cloned into this repo
-(`upstream` remote), docs seeded.
+Phases 0–2 done: upstream `eightvision/R.BSOD` cloned into this repo
+(`upstream` remote), docs seeded, uv env (Python 3.12, discord.py 2.7.1)
+locked and synced — `uv run python -c "import discord"` prints 2.7.1.
 
 ## Target
 - discord.py **2.7.1**, Python **3.12**, **uv only** (`uv sync`,
@@ -21,7 +22,7 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Next: Phase 2 (`build(uv): ...` commit).
+1. Next: Phase 3 (core entrypoint; mechanical `async def setup()` conversion).
 2. Manual: enable Message Content intent in Developer Portal.
 3. Manual: rotate token/Reddit secret — upstream history contains a
    committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).

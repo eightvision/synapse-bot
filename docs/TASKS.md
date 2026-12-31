@@ -7,7 +7,7 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       `.gitignore`, branch created.
 - [x] **Phase 1 — docs:** this file + `CHANGELOG/ARCHITECTURE/SYSTEM_DESIGN/
       IMPLEMENTATION/HANDOFF.md` seeded.
-- [ ] **Phase 2 — uv env:** `pyproject.toml` (Python 3.12, discord.py 2.7.1),
+- [x] **Phase 2 — uv env:** `pyproject.toml` (Python 3.12, discord.py 2.7.1),
       `uv.lock`, `.python-version`, `.env.example`; delete
       `cogs/requirements.txt`. Gate: `uv lock --check && uv sync`.
 - [ ] **Phase 3 — core entrypoint:** `config.py` + `bot.py` + thin `main.py`,
