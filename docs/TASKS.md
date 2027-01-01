@@ -1,7 +1,7 @@
 # Tasks — phase-by-phase migration
 
-Branch `migration/discord-py-2.7-uv`. One commit per phase, each gated
-before commit. `git revert <phase-commit>` rolls back a single phase.
+Executed on branch `migration/discord-py-2.7-uv` (one gated commit per
+phase), merged to `master` via PR #2; follow-ups land as PRs to `master`.
 
 - [x] **Phase 0 — baseline:** clone `eightvision/synapse-bot` (formerly R.BSOD), `origin`→`upstream`,
       `.gitignore`, branch created.
@@ -26,7 +26,11 @@ before commit. `git revert <phase-commit>` rolls back a single phase.
       HANDOFF finalized, clean-room `uv sync` verification.
 
 ## Manual blockers (outside code)
-- [ ] Enable **Message Content** privileged intent in the Developer Portal.
-- [ ] Rotate `DISCORD_TOKEN` / Reddit credentials (`.env` exists in upstream
-      git history despite later deletion).
-- [ ] Create a test guild + provide a real token for live smoke tests.
+- [x] Rotate `DISCORD_TOKEN` (done 2026-12-31; Reddit credentials rotate
+      if/when configured — `.env` exists in upstream git history despite
+      later deletion).
+- [ ] Enable **Message Content** privileged intent in the Developer Portal
+      — only needed if prefixes are ever re-enabled (slash-only mode
+      requires no privileged intents).
+- [ ] Live smoke test in a guild: invoke `/help`, `/ping`, `/wiki` etc.
+      (login/gateway/sync verified live on `master`, 2027-01-01).
