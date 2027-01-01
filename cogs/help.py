@@ -7,7 +7,7 @@ from embeds import BRAND_COLOR
 # topic -> usage text (shown for `/help topic:<topic>`)
 TOPICS = {
     "color": "/color hex — or no argument for a random color",
-    "poll": '/poll "question" choice1 choice2 ... then `/tally <message-id>`',
+    "poll": '/poll "question" choice1 choice2 ... (native Discord poll; live results in Discord)',
     "lyrics": "/lyrics {artist} {song title}",
     "wiki": "/wiki {wikipedia article name}",
     "search": "/search {terms}, then /wiki {a result}",
@@ -28,13 +28,12 @@ TOPICS = {
     "tictactoe": "/tictactoe — play tic-tac-toe with buttons",
     "rps": "/rps — rock paper scissors (buttons to play)",
     "toss": "/toss — flip a coin",
-    "tally": "/tally {poll message id}",
 }
 
 CATEGORIES = {
     "Overview": "Pick a category below, or use `/help <command>` for one command.",
-    "Fun": "`emojify` · `poll`/`tally` · `meme` · `me_irl` · `joke` · `color` · `lyrics` · `wiki` · `search` · `qr` · `cat`",
-    "Games": "`tictactoe` · `rps` · `toss` · `poll`/`tally`",
+    "Fun": "`emojify` · `poll` · `meme` · `me_irl` · `joke` · `color` · `lyrics` · `wiki` · `search` · `qr` · `cat`",
+    "Games": "`tictactoe` · `rps` · `toss` · `poll`",
     "Moderation": "`kick` · `ban` · `unban` · `mute` · `unmute` · `clear` (`c`)",
     "Info": "`userinfo` (`whois`) · `ping` · `devs`",
 }
