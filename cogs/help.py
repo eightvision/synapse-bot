@@ -16,7 +16,8 @@ TOPICS = {
     "ban": "/ban {@mention} {reason}",
     "kick": "/kick {@mention} {reason}",
     "unban": "/unban {username}",
-    "clear": "/clear {amount} (alias: /c)",
+    "purge": "/purge {amount} (aliases: /clear, /c)",
+    "clear": "/purge {amount} (aliases: /clear, /c)",
     "whois": "/userinfo {@mention} — defaults to you",
     "qr": "/qr {link or text}",
     "emojify": "/emojify {text}",
@@ -34,7 +35,7 @@ CATEGORIES = {
     "Overview": "Pick a category below, or use `/help <command>` for one command.",
     "Fun": "`emojify` · `poll` · `meme` · `me_irl` · `joke` · `color` · `lyrics` · `wiki` · `search` · `qr` · `cat`",
     "Games": "`tictactoe` · `rps` · `toss` · `poll`",
-    "Moderation": "`kick` · `ban` · `unban` · `mute` · `unmute` · `clear` (`c`)",
+    "Moderation": "`kick` · `ban` · `unban` · `mute` · `unmute` · `purge` (`clear`, `c`)",
     "Info": "`userinfo` (`whois`) · `ping` · `devs`",
 }
 

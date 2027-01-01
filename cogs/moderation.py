@@ -8,9 +8,9 @@ class moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command(aliases=["c"], description="Delete recent messages (default 2)")
+    @commands.hybrid_command(name="purge", aliases=["clear", "c"], description="Delete recent messages (default 2)")
     @commands.has_permissions(manage_messages=True)
-    async def clear(self, ctx, amount: int = 2):
+    async def purge(self, ctx, amount: int = 2):
         await ctx.channel.purge(limit=amount)
 
     @commands.hybrid_command(description="Unban a user by username")

@@ -32,7 +32,7 @@ uv run python main.py
 - **Fun:** `cat`, `meme`, `me_irl`, `joke`, `lyrics`, `wiki`, `search`,
   `qr`, `emojify`, `color` (aliases `hex`, `colour`)
 - **Games:** `tictactoe` (`ttt`), `rps`, `toss` (`flip`), `poll`, `tally`
-- **Moderation:** `kick`, `ban`, `unban`, `mute`, `unmute`, `clear` (`c`)
+- **Moderation:** `kick`, `ban`, `unban`, `mute`, `unmute`, `purge` (`clear`, `c`)
 - **Info:** `ping`, `whois` (`userinfo`)
 - **Owner:** `servers`, `test` (see `b/help` too)
 
