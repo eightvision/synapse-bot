@@ -54,7 +54,14 @@ _BOARD_EMOJI = {":x:": "❌", ":o:": "⭕", None: "·"}
 
 
 class TicTacToeView(ui.View):
-    """Button-board tic-tac-toe reusing games.tictactoe pure logic."""
+    """Buttons-only tic-tac-toe: lobby first, then a 3x3 button grid.
+
+    Lobby: [Play with Bot] [Play with Human]. A human click updates the
+    human button to "(1/2)"; a second, different human clicking starts the
+    game "(2/2)" with only those two players allowed to move (X = first
+    clicker). In bot mode the clicker plays X against the bot's O.
+    No text board is sent — the buttons themselves are the board.
+    """
 
     def __init__(self, author: discord.abc.User, chance_for_error: float = 0.2):
         super().__init__(timeout=180)
@@ -62,57 +69,114 @@ class TicTacToeView(ui.View):
         self.chance_for_error = chance_for_error
         self.board = tictactoe.EMPTY_BOARD
         self.winner: str | None = None
+        self.turn = ":x:"
+        self.players: dict[str, discord.abc.User | None] = {":x:": None, ":o:": None}
+        self.mode: str | None = None  # None (lobby) | "waiting" | "bot" | "pvp"
         self.buttons: list[ui.Button] = []
+
+        self.bot_button = ui.Button(
+            label="🤖 Play with Bot", style=discord.ButtonStyle.primary, custom_id="ttt-bot"
+        )
+        self.bot_button.callback = self._lobby_bot_callback  # type: ignore[method-assign]
+        self.human_button = ui.Button(
+            label="👥 Play with Human", style=discord.ButtonStyle.secondary, custom_id="ttt-human"
+        )
+        self.human_button.callback = self._lobby_human_callback  # type: ignore[method-assign]
+        self.add_item(self.bot_button)
+        self.add_item(self.human_button)
+
+    # -- lobby -----------------------------------------------------------
+    async def _lobby_bot_callback(self, interaction: discord.Interaction):
+        self._start_game(interaction, mode="bot", x_player=interaction.user, o_player=None)
+        await interaction.response.edit_message(view=self)
+
+    async def _lobby_human_callback(self, interaction: discord.Interaction):
+        if self.mode == "waiting":
+            if interaction.user == self.players[":x:"]:
+                await interaction.response.send_message(
+                    "Waiting for another player to join (1/2)…", ephemeral=True
+                )
+                return
+            # Second human joins -> game starts, only these two may play.
+            self.human_button.label = "👥 Play with Human (2/2)"
+            self._start_game(
+                interaction, mode="pvp", x_player=self.players[":x:"], o_player=interaction.user
+            )
+            await interaction.response.edit_message(view=self)
+            return
+        # First human: take the X seat and wait for an opponent.
+        self.mode = "waiting"
+        self.players[":x:"] = interaction.user
+        self.human_button.label = "👥 Play with Human (1/2)"
+        self.bot_button.disabled = True
+        await interaction.response.edit_message(view=self)
+
+    def _start_game(self, interaction, *, mode, x_player, o_player):
+        self.mode = mode
+        self.players = {":x:": x_player, ":o:": o_player}
+        self.turn = ":x:"
+        self.clear_items()
+        self.buttons = []
         for idx in range(9):
-            btn = ui.Button(label=_BOARD_EMOJI[None], custom_id=f"ttt-{idx}", row=idx // 3)
+            btn = ui.Button(
+                label=_BOARD_EMOJI[None],
+                custom_id=f"ttt-{idx}",
+                row=idx // 3,
+                style=discord.ButtonStyle.secondary,
+            )
             btn.callback = self._make_callback(idx)  # type: ignore[method-assign]
             self.add_item(btn)
             self.buttons.append(btn)
 
+    # -- board -----------------------------------------------------------
     def _sync_buttons(self):
+        styles = {
+            ":x:": discord.ButtonStyle.danger,
+            ":o:": discord.ButtonStyle.success,
+            None: discord.ButtonStyle.secondary,
+        }
         for idx, btn in enumerate(self.buttons):
             btn.label = _BOARD_EMOJI[self.board[idx]]
+            btn.style = styles[self.board[idx]]
             btn.disabled = self.board[idx] is not None or self.winner is not None
+
+    def _expected_player(self):
+        if self.mode == "bot":
+            return self.players[":x:"] if self.turn == ":x:" else None
+        return self.players[self.turn]
 
     def _make_callback(self, idx: int):
         async def _callback(interaction: discord.Interaction):
-            if interaction.user != self.author:
-                await interaction.response.send_message(
-                    "This game isn't for you — run /tictactoe yourself!", ephemeral=True
-                )
+            if self.winner is not None or self.board[idx] is not None:
                 return
-            if self.board[idx] is not None or self.winner is not None:
+            if interaction.user != self._expected_player():
+                await interaction.response.send_message(
+                    "Only the two players can move, and only on their turn.", ephemeral=True
+                )
                 return
             col, row = tictactoe.index_to_col_row(idx)
             try:
-                self.board, self.winner = tictactoe.play(self.board, ":x:", col, row)
+                self.board, self.winner = tictactoe.play(self.board, self.turn, col, row)
             except tictactoe.IllegalMove:
                 return
-            if self.winner is None:
+            if self.mode == "bot" and self.winner is None:
                 if random.random() < self.chance_for_error:
                     self.board, self.winner = tictactoe.play_random_move(self.board, ":o:")
                 else:
                     self.board, self.winner = tictactoe.play_best_move(self.board, ":o:")
+                self.turn = ":x:"
+            elif self.mode == "pvp" and self.winner is None:
+                self.turn = ":o:" if self.turn == ":x:" else ":x:"
             self._sync_buttons()
-            footer = ""
-            if self.winner == "T":
-                footer = "\n**It's a Tie! :ribbon:**"
-            elif self.winner == ":o:":
-                footer = "\n**I am the winner! :robot:**"
-            elif self.winner == ":x:":
-                footer = "\n**You are the winner! :trophy:**"
-            await interaction.response.edit_message(
-                content=f"{tictactoe.get_printable_board(self.board)}{footer}",
-                view=self,
-            )
+            await interaction.response.edit_message(view=self)
             if self.winner is not None:
                 self.stop()
 
         return _callback
 
     async def on_timeout(self):
-        for btn in self.buttons:
-            btn.disabled = True
+        for item in self.children:
+            item.disabled = True  # type: ignore[attr-defined]
 
 
 class Game(commands.Cog):
@@ -124,14 +188,11 @@ class Game(commands.Cog):
     @commands.hybrid_command(
         name="tictactoe",
         aliases=["ttt"],
-        description="Play Tic-Tac-Toe against the bot (button board)",
+        description="Tic-Tac-Toe: play with the bot or a friend (button board)",
     )
     async def ttt(self, ctx):
         """Play Tic-Tac-Toe"""
-        await ctx.send(
-            content=f"{ctx.author.mention} — your move, ❌\n{tictactoe.get_printable_board(tictactoe.EMPTY_BOARD)}",
-            view=TicTacToeView(ctx.author),
-        )
+        await ctx.send(view=TicTacToeView(ctx.author))
 
     @commands.hybrid_command(
         name="toss", aliases=["flip"], description="Flip a coin"
