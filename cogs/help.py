@@ -1,9 +1,10 @@
 import discord
+from discord import ui
 from discord.ext import commands
 
-from embeds import BRAND_COLOR, apply_footer
+from embeds import BRAND_COLOR
 
-# topic -> usage text (shown for `/help <topic>` and `/help topic:<topic>`)
+# topic -> usage text (shown for `/help topic:<topic>`)
 TOPICS = {
     "color": "/color hex — or no argument for a random color",
     "poll": '/poll "question" choice1 choice2 ... then `/tally <message-id>`',
@@ -16,7 +17,7 @@ TOPICS = {
     "kick": "/kick {@mention} {reason}",
     "unban": "/unban {username}",
     "clear": "/clear {amount} (alias: /c)",
-    "whois": "/whois {@mention} — defaults to you",
+    "whois": "/userinfo {@mention} — defaults to you",
     "qr": "/qr {link or text}",
     "emojify": "/emojify {text}",
     "cat": "/cat — random cat picture",
@@ -24,60 +25,86 @@ TOPICS = {
     "joke": "/joke — random joke",
     "me_irl": "/me_irl — random meme",
     "ping": "/ping — bot latency",
-    "tictactoe": "/ttt — play tic-tac-toe (reply `row,col`, or `exit`)",
-    "rps": "/rps — rock paper scissors (react to play)",
-    "toss": "/flip — flip a coin",
+    "tictactoe": "/tictactoe — play tic-tac-toe with buttons",
+    "rps": "/rps — rock paper scissors (buttons to play)",
+    "toss": "/toss — flip a coin",
     "tally": "/tally {poll message id}",
 }
 
+CATEGORIES = {
+    "Overview": "Pick a category below, or use `/help <command>` for one command.",
+    "Fun": "`emojify` · `poll`/`tally` · `meme` · `me_irl` · `joke` · `color` · `lyrics` · `wiki` · `search` · `qr` · `cat`",
+    "Games": "`tictactoe` · `rps` · `toss` · `poll`/`tally`",
+    "Moderation": "`kick` · `ban` · `unban` · `mute` · `unmute` · `clear` (`c`)",
+    "Info": "`userinfo` (`whois`) · `ping` · `devs`",
+}
+
+
+def _body(category: str, topic: str | None, author: discord.abc.User) -> str:
+    if topic:
+        text = TOPICS.get(topic.lower())
+        if text is None:
+            body = f"## No help topic `{topic}`\nTry one of: {', '.join(sorted(TOPICS))}"
+        else:
+            body = f"## How to use {topic.lower()}\n{text}"
+    else:
+        body = f"## {category}\n{CATEGORIES[category]}"
+    return f"{body}\n-# Requested by {author} · Synapse"
+
+
+class HelpView(ui.LayoutView):
+    """Components V2 help panel with category buttons."""
+
+    def __init__(self, bot, author: discord.abc.User, category: str = "Overview", topic: str | None = None):
+        super().__init__(timeout=180)
+        section = ui.Section(
+            ui.TextDisplay(f"# Synapse — Help\n{_body(category, topic, author)}"),
+            accessory=ui.Thumbnail(bot.avatar_url or None),
+        )
+        buttons = ui.ActionRow()
+        for name in CATEGORIES:
+            btn = ui.Button(
+                label=name,
+                style=discord.ButtonStyle.primary if name == category and not topic else discord.ButtonStyle.secondary,
+            )
+            btn.callback = self._make_callback(bot, author, name)  # type: ignore[method-assign]
+            buttons.add_item(btn)
+        self.add_item(
+            ui.Container(
+                section,
+                ui.Separator(),
+                buttons,
+                accent_colour=BRAND_COLOR,
+            )
+        )
+
+    def _make_callback(self, bot, author, category):
+        async def _callback(interaction: discord.Interaction):
+            if interaction.user != author:
+                await interaction.response.send_message(
+                    "Only the person who ran /help can switch categories.", ephemeral=True
+                )
+                return
+            await interaction.response.edit_message(view=HelpView(bot, author, category=category))
+
+        return _callback
+
 
 class help(commands.Cog):
-    """Help (the former `/help <command>` group is now one hybrid command)."""
+    """Help (Components V2 panel with category buttons)."""
 
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command(name="help")
+    @commands.hybrid_command(
+        name="help", description="Show help, optionally for one command topic."
+    )
     async def help(self, ctx, topic: str | None = None):
         """Show help, optionally for one command topic."""
-        if topic:
-            text = TOPICS.get(topic.lower())
-            if text is None:
-                await ctx.send(
-                    f"No help topic `{topic}`. Try one of: {', '.join(sorted(TOPICS))}"
-                )
-                return
-            embed = discord.Embed(color=BRAND_COLOR)
-            embed.add_field(name=f"How to use {topic.lower()}", value=text, inline=False)
-            apply_footer(embed, self.bot, ctx.author)
-            await ctx.send(embed=embed)
-            return
-
-        embed = discord.Embed(
-            title="Help",
-            description="For more info type /help {command name} — or use /help with a topic",
-            color=BRAND_COLOR,
+        await ctx.send(
+            view=HelpView(self.bot, ctx.author, topic=topic),
+            flags=discord.MessageFlags(components_v2=True),
         )
-        embed.set_author(name="Synapse", icon_url=self.bot.avatar_url)
-        embed.set_thumbnail(url=self.bot.avatar_url)
-        embed.add_field(
-            name="Moderation",
-            value="| `kick` | `ban` | `unban` | `mute` | `unmute` | `clear | c` |",
-            inline=False,
-        )
-        embed.add_field(
-            name="Fun",
-            value="| `emojify` | `poll`,`tally` | `meme`| `me_irl` | `joke` | `color` | `lyrics` | `wiki ` | `search` | `qr` | `cat` |",
-            inline=False,
-        )
-        embed.add_field(name="Information", value="| `whois` | `ping` |", inline=False)
-        embed.add_field(
-            name="Games",
-            value="| `tictactoe [ttt]` | `rock paper scissor[rps]` | `toss [flip]` |",
-            inline=False,
-        )
-        apply_footer(embed, self.bot, ctx.author)
-        await ctx.send(embed=embed)
 
 
 async def setup(bot):
