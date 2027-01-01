@@ -34,3 +34,13 @@ phase), merged to `master` via PR #2; follow-ups land as PRs to `master`.
       requires no privileged intents).
 - [ ] Live smoke test in a guild: invoke `/help`, `/ping`, `/wiki` etc.
       (login/gateway/sync verified live on `master`, 2027-01-01).
+
+## Post-migration follow-ups (all merged via PRs to `master`)
+- [x] Real slash descriptions for every command; dead-endpoint fixes
+      (`/joke` → JokeAPI v2, `/cat` → cataas).
+- [x] Embed brand system + rich footers + link buttons (`embeds.py`).
+- [x] Components V2 `/help` (category buttons) and `/userinfo`.
+- [x] Native Discord `/poll` (`/tally` removed); button RPS and
+      button-board tic-tac-toe (bot/human lobby, winner announcement).
+- [x] `/clear` → `/purge`: required amount, 14-day age limit.
+- [x] Fixes: `/wiki` images + interaction deferral; V2 `flags=` crash.

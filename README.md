@@ -20,7 +20,7 @@ uv run python main.py
 ```
 
 `.env` variables: `DISCORD_TOKEN` (required), `LOG_WEBHOOK_URL`,
-`REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (only for `b/meme`), `OWNER_IDS`
+`REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (only for `/meme`), `OWNER_IDS`
 (comma-separated user IDs).
 
 > **Developer Portal:** no privileged intents are required in slash-only
@@ -31,10 +31,11 @@ uv run python main.py
 
 - **Fun:** `cat`, `meme`, `me_irl`, `joke`, `lyrics`, `wiki`, `search`,
   `qr`, `emojify`, `color` (aliases `hex`, `colour`)
-- **Games:** `tictactoe` (`ttt`), `rps`, `toss` (`flip`), `poll`, `tally`
+- **Games:** `tictactoe` (`ttt`, bot or friend via buttons), `rps` (buttons),
+  `toss` (`flip`), `poll` (native Discord poll)
 - **Moderation:** `kick`, `ban`, `unban`, `mute`, `unmute`, `purge` (`clear`, `c`)
 - **Info:** `ping`, `whois` (`userinfo`)
-- **Owner:** `servers`, `test` (see `b/help` too)
+- **Owner:** `servers`, `test` (see `/help` too)
 
 ## Migration notes
 

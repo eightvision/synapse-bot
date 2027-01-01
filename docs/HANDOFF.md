@@ -3,12 +3,14 @@
 ## Status
 **Migration merged to `master`** (PR #2; follow-ups via PRs to `master`,
 e.g. PR #3 bot-avatar embeds). Verified: `uv lock --check`, clean-room
-`uv sync`, `ruff check .` clean, all 6 cogs load, 27 slash commands
-synced, `main.py` without a token exits with a clear message.
-Live-verified (2027-01-01, on `master`): bot logs in as Synapse#1781,
-gateway connects, no session-invalidation loop. Live-verified earlier:
-Wikipedia search/page. Still needs a human in a guild: invoking actual
-slash commands (`/help`, `/ping`, …) and Reddit `meme` (needs keys).
+`uv sync`, `ruff check .` clean, all 6 cogs load, 26 slash commands
+synced (native-poll change removed `/tally`), `main.py` without a token
+exits with a clear message. Live-verified (2027-01-01): bot logs in as
+Synapse#1781, gateway connects; `/wiki` exercised live (drove the
+image-object and interaction-expiry fixes); Wikipedia search/page,
+lyrics, me_irl, cataas verified against their APIs. Still needs a human
+in a guild after a restart: `/help` V2 panel, `/userinfo`, `/poll`,
+button games, and Reddit `meme` (needs keys).
 
 ## Target
 - discord.py **2.7.1**, Python **3.12**, **uv only** (`uv sync`,
@@ -29,10 +31,9 @@ uv run python main.py
 ## Blockers / next step
 1. Manual: invoke a few slash commands in a guild where the bot lives
    (`/help`, `/ping`, `/wiki`) to complete the live smoke test.
-2. Known upstream issue: official-joke-api.appspot.com returned HTTP
-   503 when last checked — `/joke` degrades gracefully ("service
-   unavailable") until it recovers. Wikipedia search/page verified
-   live against wikipedia-api.
+2. Joke endpoint: official-joke-api.appspot.com returns HTTP 503;
+   `/joke` now uses JokeAPI v2 (safe-mode) with the official API as
+   fallback, degrading gracefully only if both fail.
 3. Prefixes disabled for now (slash-only, no privileged intents); to
    restore them, enable Message Content intent in the Developer Portal,
    set `intents.message_content = True`, and remove the
@@ -41,6 +42,14 @@ uv run python main.py
    configured in `.env`; rotate them too if/when added (upstream
    history contains a committed `.env` — `5a47f64`, deleted in
    `bb0bdff`, still in history).
+
+## Working agreement
+- **Docs ride along with code:** every PR that changes behavior updates
+  the affected files in `docs/` (and `README.md`) in the same PR —
+  `CHANGELOG.md` gets an Unreleased entry, `ARCHITECTURE.md` /
+  `SYSTEM_DESIGN.md` / `IMPLEMENTATION.md` get design changes,
+  `HANDOFF.md` / `TASKS.md` get status changes. No catch-up docs PRs.
+- Changes land via PRs to `master` (merge commits, phase history kept).
 
 ## Key decisions
 - Clone, not fork: `eightvision/synapse-bot` (formerly R.BSOD) is owned by the logged-in
