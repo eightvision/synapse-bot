@@ -13,8 +13,8 @@ from discord.ext import commands
 from PIL import Image
 
 import joke_api
+from embeds import BRAND_COLOR, apply_footer, link_view
 
-PURPLE = discord.Colour.purple()
 WIKI_LOGO = "https://www.wikipedia.org/static/images/project-logos/enwiki.png"
 
 
@@ -70,18 +70,23 @@ class fun(commands.Cog):
         url = data.get("url", "")
         if url.startswith("/"):
             url = "https://cataas.com" + url
-        embed = discord.Embed(title="Kitty Cat 🐈", description="Cats :star_struck:", colour=PURPLE)
+        embed = discord.Embed(title="Kitty Cat 🐈", description="Cats :star_struck:", colour=BRAND_COLOR)
         embed.set_image(url=url)
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
     # `wasted` dropped: it depended on the dead some-random-api.ml service.
 
-    def _fetch_meme_url(self) -> str | None:
+    def _fetch_meme(self) -> tuple[str, str] | None:
+        """Return (image_url, reddit permalink URL) or None."""
         reddit = self._get_reddit()
         if reddit is None:
             return None
         posts = [p for p in reddit.subreddit("memes").hot(limit=15) if not p.stickied]
-        return random.choice(posts).url if posts else None
+        if not posts:
+            return None
+        post = random.choice(posts)
+        return post.url, f"https://www.reddit.com{post.permalink}"
 
     @commands.hybrid_command(description="Show a random meme from r/memes")
     async def meme(self, ctx):
@@ -91,17 +96,18 @@ class fun(commands.Cog):
             return
         await self._defer(ctx)
         try:
-            url = await asyncio.to_thread(self._fetch_meme_url)
+            fetched = await asyncio.to_thread(self._fetch_meme)
         except Exception:
             await self._send_api_error(ctx)
             return
-        if not url:
+        if not fetched:
             await self._send_api_error(ctx)
             return
-        embed = discord.Embed(title="MEME!", description="xD", colour=PURPLE)
+        url, permalink = fetched
+        embed = discord.Embed(title="MEME!", description="xD", colour=BRAND_COLOR)
         embed.set_image(url=url)
-        embed.set_footer(text=f"Requested by {ctx.author}")
-        await ctx.send(embed=embed)
+        apply_footer(embed, self.bot, ctx.author)
+        await ctx.send(embed=embed, view=link_view(permalink, "Original post"))
 
     @commands.hybrid_command(description="Tell a random joke")
     async def joke(self, ctx):
@@ -127,7 +133,8 @@ class fun(commands.Cog):
             return
         if len(lyrics) > 2048:
             lyrics = lyrics[:2048]
-        embed = discord.Embed(title=title, description=lyrics, color=0xA3A3FF)
+        embed = discord.Embed(title=title, description=lyrics, color=BRAND_COLOR)
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
     @commands.hybrid_command(description="Search Wikipedia article titles")
@@ -146,9 +153,10 @@ class fun(commands.Cog):
             return
         embed = discord.Embed(
             title="Search Results: ",
-            color=0xE74C3C,
+            color=BRAND_COLOR,
             description="\n".join(str(t) for t in titles) or "No results.",
         )
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
     @commands.hybrid_command(description="Show a summary of a Wikipedia article")
@@ -178,21 +186,21 @@ class fun(commands.Cog):
         if result is None:
             embed = discord.Embed(
                 title="Not found: ",
-                color=0xE74C3C,
+                color=BRAND_COLOR,
                 description=(
                     "Sorry, there are no Wikipedia articles with this title. "
                     "Try `/search <terms>` to find the correct article name."
                 ),
             )
             embed.set_thumbnail(url=WIKI_LOGO)
+            apply_footer(embed, self.bot, ctx.author)
             await ctx.send(embed=embed)
             return
         title, summary, url, images = result
-        embed = discord.Embed(
-            title=title, color=0, description=f"{summary[:2000]}\n\n[Read further]({url})"
-        )
+        embed = discord.Embed(title=title, color=BRAND_COLOR, description=f"{summary[:2000]}")
         embed.set_thumbnail(url=random.choice(images) if images else WIKI_LOGO)
-        await ctx.send(embed=embed)
+        apply_footer(embed, self.bot, ctx.author, timestamp=discord.utils.utcnow())
+        await ctx.send(embed=embed, view=link_view(url, "Read on Wikipedia"))
 
     @commands.hybrid_command(description="Generate a QR code from text or a link")
     async def qr(self, ctx, *, arg: str):
@@ -270,9 +278,11 @@ class fun(commands.Cog):
         except Exception:
             await self._send_api_error(ctx)
             return
-        embed = discord.Embed(title="MEME!", description="xD", colour=PURPLE)
+        embed = discord.Embed(title="MEME!", description="xD", colour=BRAND_COLOR)
         embed.set_image(url=data["url"])
-        await ctx.send(embed=embed)
+        apply_footer(embed, self.bot, ctx.author)
+        view = link_view(data["postLink"], "Original post") if data.get("postLink") else None
+        await ctx.send(embed=embed, view=view)
 
 
 async def setup(bot):

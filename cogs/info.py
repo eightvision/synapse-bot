@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 
+from embeds import BRAND_COLOR, apply_footer
+
 
 def _fmt_date(dt) -> str:
     if dt is None:
@@ -21,13 +23,12 @@ class info(commands.Cog):
         if member is None:
             member = ctx.author
         embed = discord.Embed(
-            colour=discord.Colour.purple(),
-            timestamp=ctx.message.created_at,
+            colour=BRAND_COLOR,
+            timestamp=discord.utils.utcnow(),
             title=f"User Info - {member}",
         )
         embed.set_thumbnail(url=member.display_avatar.url)
-        embed.set_footer(text=f"Requested by {ctx.author}")
-        embed.add_field(name="ID:", value=member.id)
+        embed.add_field(name="ID:", value=str(member.id))
         embed.add_field(name="Display Name:", value=member.display_name)
         embed.add_field(name="Created Account On:", value=_fmt_date(member.created_at))
         embed.add_field(name="Joined Server On:", value=_fmt_date(getattr(member, "joined_at", None)))
@@ -38,6 +39,7 @@ class info(commands.Cog):
         )
         top_role = getattr(member, "top_role", None)
         embed.add_field(name="Highest Role:", value=top_role.mention if top_role else "None")
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
 

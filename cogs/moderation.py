@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 
+from embeds import BRAND_COLOR, apply_footer
+
 
 class moderation(commands.Cog):
     def __init__(self, bot):
@@ -50,9 +52,10 @@ class moderation(commands.Cog):
         embed = discord.Embed(
             title="muted",
             description=f"{member.mention} was muted ",
-            colour=discord.Colour.light_gray(),
+            colour=BRAND_COLOR,
         )
-        embed.add_field(name="reason:", value=reason, inline=False)
+        embed.add_field(name="reason:", value=reason or "None", inline=False)
+        apply_footer(embed, self.bot, ctx.author, timestamp=discord.utils.utcnow())
         await ctx.send(embed=embed)
         await member.add_roles(muted_role, reason=reason)
         try:
@@ -75,8 +78,9 @@ class moderation(commands.Cog):
         embed = discord.Embed(
             title="unmute",
             description=f" unmuted-{member.mention}",
-            colour=discord.Colour.light_gray(),
+            colour=BRAND_COLOR,
         )
+        apply_footer(embed, self.bot, ctx.author, timestamp=discord.utils.utcnow())
         await ctx.send(embed=embed)
 
     @commands.hybrid_command(description="Ban a member, with an optional reason")
