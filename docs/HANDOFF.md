@@ -43,6 +43,14 @@ uv run python main.py
    history contains a committed `.env` — `5a47f64`, deleted in
    `bb0bdff`, still in history).
 
+## Working agreement
+- **Docs ride along with code:** every PR that changes behavior updates
+  the affected files in `docs/` (and `README.md`) in the same PR —
+  `CHANGELOG.md` gets an Unreleased entry, `ARCHITECTURE.md` /
+  `SYSTEM_DESIGN.md` / `IMPLEMENTATION.md` get design changes,
+  `HANDOFF.md` / `TASKS.md` get status changes. No catch-up docs PRs.
+- Changes land via PRs to `master` (merge commits, phase history kept).
+
 ## Key decisions
 - Clone, not fork: `eightvision/synapse-bot` (formerly R.BSOD) is owned by the logged-in
   account, so `gh repo fork` to self is impossible.
