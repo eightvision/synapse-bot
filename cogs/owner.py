@@ -21,7 +21,7 @@ class owner(commands.Cog):
         embed.set_thumbnail(url=self.bot.avatar_url)
         embed.add_field(
             name="Moderation",
-            value="| `kick` | `ban` | `unban` | `mute` | `unmute` | `clear | c` |",
+            value="| `kick` | `ban` | `unban` | `mute` | `unmute` | `purge | clear | c` |",
             inline=False,
         )
         embed.add_field(
