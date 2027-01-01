@@ -1,7 +1,8 @@
 import discord
+from discord import ui
 from discord.ext import commands
 
-from embeds import BRAND_COLOR, apply_footer
+from embeds import BRAND_COLOR
 
 
 def _fmt_date(dt) -> str:
@@ -20,27 +21,35 @@ class info(commands.Cog):
 
     @commands.hybrid_command(aliases=["whois"], description="Show information about a member")
     async def userinfo(self, ctx, member: discord.Member | None = None):
+        """User info as a Components V2 panel."""
         if member is None:
             member = ctx.author
-        embed = discord.Embed(
-            colour=BRAND_COLOR,
-            timestamp=discord.utils.utcnow(),
-            title=f"User Info - {member}",
-        )
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.add_field(name="ID:", value=str(member.id))
-        embed.add_field(name="Display Name:", value=member.display_name)
-        embed.add_field(name="Created Account On:", value=_fmt_date(member.created_at))
-        embed.add_field(name="Joined Server On:", value=_fmt_date(getattr(member, "joined_at", None)))
         roles = getattr(member, "roles", [])
-        embed.add_field(
-            name="Roles:",
-            value="".join(role.mention for role in roles) or "None",
-        )
+        roles_text = " ".join(role.mention for role in roles) or "None"
+        if len(roles_text) > 1000:  # TextDisplay limit guard for role-heavy members
+            roles_text = roles_text[:1000].rsplit(" ", 1)[0] + f" … (+{len(roles)} roles)"
         top_role = getattr(member, "top_role", None)
-        embed.add_field(name="Highest Role:", value=top_role.mention if top_role else "None")
-        apply_footer(embed, self.bot, ctx.author)
-        await ctx.send(embed=embed)
+        body = (
+            f"## {member}\n"
+            f"**ID:** {member.id}\n"
+            f"**Display Name:** {member.display_name}\n"
+            f"**Created Account On:** {_fmt_date(member.created_at)}\n"
+            f"**Joined Server On:** {_fmt_date(getattr(member, 'joined_at', None))}\n"
+            f"**Roles:** {roles_text}\n"
+            f"**Highest Role:** {top_role.mention if top_role else 'None'}\n"
+            f"-# Requested by {ctx.author} · Synapse"
+        )
+        view = ui.LayoutView(timeout=None)
+        view.add_item(
+            ui.Container(
+                ui.Section(
+                    ui.TextDisplay(body),
+                    accessory=ui.Thumbnail(member.display_avatar.url),
+                ),
+                accent_colour=BRAND_COLOR,
+            )
+        )
+        await ctx.send(view=view, flags=discord.MessageFlags(components_v2=True))
 
 
 async def setup(bot):
