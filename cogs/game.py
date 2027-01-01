@@ -22,7 +22,7 @@ class Game(commands.Cog):
         coin = ['+ heads', '- tails']
         await ctx.send(f"```diff\n{random.choice(coin)}\n```")
     
-    @commands.hybrid_command(name='poll')
+    @commands.hybrid_command(name='poll', description="Create a reaction poll from a question and choices")
     async def quickpoll(self, ctx, question: str, *, options: str):
         """Create a quick poll[poll "question" choices]"""
         options = tuple(options.split())

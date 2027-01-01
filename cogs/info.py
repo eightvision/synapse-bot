@@ -12,11 +12,11 @@ class info(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Check the bot's latency")
     async def ping(self, ctx):
         await ctx.send(f"🏓 Pong: **{round(self.bot.latency * 1000, 2)}ms**")
 
-    @commands.hybrid_command(aliases=["whois"])
+    @commands.hybrid_command(aliases=["whois"], description="Show information about a member")
     async def userinfo(self, ctx, member: discord.Member | None = None):
         if member is None:
             member = ctx.author

@@ -11,7 +11,7 @@ class owner(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Owner only: show the legacy help overview")
     @commands.check(_is_owner)
     async def test(self, ctx):
         embed = discord.Embed(title="Help", description="All commands are listed here")
@@ -24,7 +24,7 @@ class owner(commands.Cog):
         )
         embed.add_field(
             name="Fun",
-            value="| `emojify` | `meme` | `joke` | `color` | `tweet` |",
+            value="| `emojify` | `meme` | `joke` | `color` | `lyrics` | `wiki` | `cat` |",
             inline=False,
         )
         embed.add_field(name="Information", value="| `whois` |", inline=False)
@@ -49,7 +49,7 @@ class owner(commands.Cog):
             f"**Number of servers:** ***{len(guilds)}***!"
         )
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show the bot credits")
     async def devs(self, ctx):
         embed = discord.Embed(title="Credits", description="Thanks to all", color=0x00FFBF)
         embed.add_field(name="Blue_Screen_of_Death", value="Main Developer", inline=False)
