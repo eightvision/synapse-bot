@@ -18,22 +18,27 @@ owner ID hard-coded, dependencies listed in `cogs/requirements.txt`
 
 ```
 main.py ──► config.Settings (env) ──► bot.SynapseBot(commands.Bot)
-                                        │  intents: guilds, messages, message_content,
-                                        │           members (whois), reactions
+                                        │  intents: guilds, messages, reactions
+                                        │           (no privileged intents in slash-only mode)
                                         ├─ setup_hook(): await load_extensions("cogs.*")
                                         │                tree.sync()
-                                        ├─ cogs/fun.py        hybrid commands, aiohttp
-                                        ├─ cogs/game.py       hybrid commands, reactions
-                                        ├─ cogs/help.py       hybrid help
-                                        ├─ cogs/info.py       ping / whois(userinfo)
-                                        ├─ cogs/moderation.py hybrid, permission checks
+                                        ├─ cogs/fun.py        slash commands, aiohttp, link buttons
+                                        ├─ cogs/game.py       native polls, button RPS/tic-tac-toe
+                                        ├─ cogs/help.py       Components V2 help panel + category buttons
+                                        ├─ cogs/info.py       ping / whois(userinfo, V2)
+                                        ├─ cogs/moderation.py slash moderation (/purge), permission checks
                                         ├─ cogs/owner.py      owner-gated, env OWNER_IDs
-                                        ├─ games/tictactoe.py unchanged logic
-                                        └─ joke_api.py        async aiohttp
+                                        ├─ games/tictactoe.py pure logic, driven by button view
+                                        ├─ embeds.py          brand colour/footer/link-button helpers
+                                        └─ joke_api.py        JokeAPI v2 + official fallback, async
 ```
 
-- **Command model:** hybrid — every command works as `b/<cmd>` prefix
-  command and as a Discord slash (app) command.
+- **Command model:** slash-only for now — hybrid commands are registered
+  as app commands and prefix processing is disabled
+  (`SynapseBot.process_commands` override; reversible in `bot.py`).
+- **Presentation:** shared brand system in `embeds.py` (accent colour,
+  rich footers, link buttons); `/help` and `/userinfo` use Components V2
+  containers; games/polls use buttons and native Discord polls.
 - **Loading:** async extension loading from `setup_hook()`; each cog
   exposes `async def setup(bot)`.
 - **Config:** single `config.Settings` dataclass built from environment
