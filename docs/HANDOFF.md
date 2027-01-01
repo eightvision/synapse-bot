@@ -1,18 +1,21 @@
 # Handoff
 
 ## Status
-**Migration complete on branch `migration/discord-py-2.7-uv`** (Phases
-0–8, one gated commit per phase — see `TASKS.md`). Ready to merge after
-the manual items below. Verified offline: `uv lock --check`, clean-room
-`uv sync`, `ruff check .` clean, all 6 cogs load, 27 commands present as
-both prefix and slash, `main.py` without a token exits with a clear
-message. Live-verified: Wikipedia search/page. Not live-verified (needs
-a real token/guild): actual prefix/slash responses, Reddit `meme`.
+**Migration merged to `master`** (PR #2; follow-ups via PRs to `master`,
+e.g. PR #3 bot-avatar embeds). Verified: `uv lock --check`, clean-room
+`uv sync`, `ruff check .` clean, all 6 cogs load, 27 slash commands
+synced, `main.py` without a token exits with a clear message.
+Live-verified (2027-01-01, on `master`): bot logs in as Synapse#1781,
+gateway connects, no session-invalidation loop. Live-verified earlier:
+Wikipedia search/page. Still needs a human in a guild: invoking actual
+slash commands (`/help`, `/ping`, …) and Reddit `meme` (needs keys).
 
 ## Target
 - discord.py **2.7.1**, Python **3.12**, **uv only** (`uv sync`,
   `uv run python main.py` — no pip/venv/requirements.txt).
-- **Hybrid** commands: existing `b/` prefix preserved, slash mirrors added.
+- **Slash-only for now**: hybrid commands registered as app commands;
+  prefix processing disabled (`SynapseBot.process_commands` override),
+  no privileged intents requested.
 - Dead integrations dropped: Flask keep-alive, DiscordTogether/`startYT`,
   `some-random-api.ml`.
 
@@ -24,17 +27,20 @@ uv run python main.py
 ```
 
 ## Blockers / next step
-1. Merge `migration/discord-py-2.7-uv` → `main` (merge commit keeps the
-   phase history; do not squash away the phase commits).
-2. Known upstream issue: official-joke-api.appspot.com currently returns
-   HTTP 503 — `b/joke` degrades gracefully ("service unavailable") until
-   it recovers. Wikipedia search/page verified live against wikipedia-api.
+1. Manual: invoke a few slash commands in a guild where the bot lives
+   (`/help`, `/ping`, `/wiki`) to complete the live smoke test.
+2. Known upstream issue: official-joke-api.appspot.com returned HTTP
+   503 when last checked — `/joke` degrades gracefully ("service
+   unavailable") until it recovers. Wikipedia search/page verified
+   live against wikipedia-api.
 3. Prefixes disabled for now (slash-only, no privileged intents); to
    restore them, enable Message Content intent in the Developer Portal,
    set `intents.message_content = True`, and remove the
    `process_commands` override in `bot.py`.
-4. Manual: rotate token/Reddit secret — upstream history contains a
-   committed `.env` (`5a47f64`, deleted in `bb0bdff`, still in history).
+4. Token was rotated on 2026-12-31. Reddit credentials are not
+   configured in `.env`; rotate them too if/when added (upstream
+   history contains a committed `.env` — `5a47f64`, deleted in
+   `bb0bdff`, still in history).
 
 ## Key decisions
 - Clone, not fork: `eightvision/synapse-bot` (formerly R.BSOD) is owned by the logged-in
