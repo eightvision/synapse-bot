@@ -62,12 +62,16 @@ class fun(commands.Cog):
     async def cat(self, ctx):
         await self._defer(ctx)
         try:
-            data = await _get_json("https://aws.random.cat/meow")
+            # aws.random.cat no longer resolves; cataas returns {url: absolute image URL}
+            data = await _get_json("https://cataas.com/cat?json=true")
         except Exception:
             await self._send_api_error(ctx)
             return
+        url = data.get("url", "")
+        if url.startswith("/"):
+            url = "https://cataas.com" + url
         embed = discord.Embed(title="Kitty Cat 🐈", description="Cats :star_struck:", colour=PURPLE)
-        embed.set_image(url=data["file"])
+        embed.set_image(url=url)
         await ctx.send(embed=embed)
 
     # `wasted` dropped: it depended on the dead some-random-api.ml service.
