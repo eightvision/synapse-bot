@@ -100,10 +100,9 @@ class help(commands.Cog):
     )
     async def help(self, ctx, topic: str | None = None):
         """Show help, optionally for one command topic."""
-        await ctx.send(
-            view=HelpView(self.bot, ctx.author, topic=topic),
-            flags=discord.MessageFlags(components_v2=True),
-        )
+        # No flags= kwarg: Context.send() doesn't accept one in 2.7, and a
+        # LayoutView makes the payload builder set components_v2 itself.
+        await ctx.send(view=HelpView(self.bot, ctx.author, topic=topic))
 
 
 async def setup(bot):

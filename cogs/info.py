@@ -49,7 +49,8 @@ class info(commands.Cog):
                 accent_colour=BRAND_COLOR,
             )
         )
-        await ctx.send(view=view, flags=discord.MessageFlags(components_v2=True))
+        # LayoutView auto-sets the components_v2 flag in the payload builder.
+        await ctx.send(view=view)
 
 
 async def setup(bot):
