@@ -129,15 +129,42 @@ class TicTacToeView(ui.View):
             self.buttons.append(btn)
 
     # -- board -----------------------------------------------------------
+    def _winning_line(self) -> tuple[int, int, int] | None:
+        lines = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+        for line in lines:
+            if self.winner in (":x:", ":o:") and all(self.board[i] == self.winner for i in line):
+                return line
+        return None
+
+    def _add_result_button(self):
+        """Show who won (or the draw) as a disabled button under the grid,
+        and highlight the winning line."""
+        if any(getattr(c, "custom_id", None) == "ttt-result" for c in self.children):
+            return
+        if self.winner == "T":
+            label, style = "🤝 It's a tie!", discord.ButtonStyle.secondary
+        elif self.winner == ":o:" and self.mode == "bot":
+            label, style = "🏆 Synapse wins!", discord.ButtonStyle.success
+        else:
+            winner = self.players.get(self.winner)  # type: ignore[arg-type]
+            name = getattr(winner, "display_name", None) or (str(winner) if winner else "?")
+            label, style = f"🏆 {name} wins!", discord.ButtonStyle.primary
+        self.add_item(
+            ui.Button(label=label, custom_id="ttt-result", row=3, disabled=True, style=style)
+        )
+
     def _sync_buttons(self):
         styles = {
             ":x:": discord.ButtonStyle.danger,
             ":o:": discord.ButtonStyle.success,
             None: discord.ButtonStyle.secondary,
         }
+        winning = set(self._winning_line() or ())
         for idx, btn in enumerate(self.buttons):
             btn.label = _BOARD_EMOJI[self.board[idx]]
-            btn.style = styles[self.board[idx]]
+            btn.style = (
+                discord.ButtonStyle.primary if idx in winning else styles[self.board[idx]]
+            )
             btn.disabled = self.board[idx] is not None or self.winner is not None
 
     def _expected_player(self):
@@ -167,6 +194,8 @@ class TicTacToeView(ui.View):
                 self.turn = ":x:"
             elif self.mode == "pvp" and self.winner is None:
                 self.turn = ":o:" if self.turn == ":x:" else ":x:"
+            if self.winner is not None:
+                self._add_result_button()
             self._sync_buttons()
             await interaction.response.edit_message(view=self)
             if self.winner is not None:
