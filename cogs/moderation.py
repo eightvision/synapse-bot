@@ -1,3 +1,5 @@
+import datetime
+
 import discord
 from discord.ext import commands
 
@@ -8,10 +10,19 @@ class moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command(name="purge", aliases=["clear", "c"], description="Delete recent messages (default 2)")
+    @commands.hybrid_command(
+        name="purge",
+        aliases=["clear", "c"],
+        description="Delete up to N messages from the last 14 days",
+    )
     @commands.has_permissions(manage_messages=True)
-    async def purge(self, ctx, amount: int = 2):
-        await ctx.channel.purge(limit=amount)
+    async def purge(self, ctx, amount: int):
+        if amount < 1:
+            await ctx.send("Amount must be at least 1.")
+            return
+        # Only messages younger than 14 days can be bulk-deleted by Discord.
+        after = discord.utils.utcnow() - datetime.timedelta(days=14)
+        await ctx.channel.purge(limit=amount, after=after, bulk=True)
 
     @commands.hybrid_command(description="Unban a user by username")
     @commands.has_permissions(ban_members=True)
