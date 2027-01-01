@@ -6,12 +6,12 @@ class moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_command(aliases=["c"])
+    @commands.hybrid_command(aliases=["c"], description="Delete recent messages (default 2)")
     @commands.has_permissions(manage_messages=True)
     async def clear(self, ctx, amount: int = 2):
         await ctx.channel.purge(limit=amount)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Unban a user by username")
     @commands.has_permissions(ban_members=True)
     async def unban(self, ctx, *, username: str):
         user = None
@@ -79,13 +79,13 @@ class moderation(commands.Cog):
         )
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Ban a member, with an optional reason")
     @commands.has_permissions(ban_members=True)
     async def ban(self, ctx, member: discord.Member, *, reason: str | None = None):
         await member.ban(reason=reason)
         await ctx.send(f"User {member} has been banned by {ctx.author}")
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Kick a member, with an optional reason")
     @commands.has_permissions(kick_members=True)
     async def kick(self, ctx, member: discord.Member, *, reason: str | None = None):
         await member.kick(reason=reason)

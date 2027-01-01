@@ -58,7 +58,7 @@ class fun(commands.Cog):
         if ctx.interaction is not None and not ctx.interaction.response.is_done():
             await ctx.defer()
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show a random cat picture")
     async def cat(self, ctx):
         await self._defer(ctx)
         try:
@@ -83,7 +83,7 @@ class fun(commands.Cog):
         posts = [p for p in reddit.subreddit("memes").hot(limit=15) if not p.stickied]
         return random.choice(posts).url if posts else None
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show a random meme from r/memes")
     async def meme(self, ctx):
         settings = self.bot.settings
         if not settings.reddit_client_id or not settings.reddit_client_secret:
@@ -103,7 +103,7 @@ class fun(commands.Cog):
         embed.set_footer(text=f"Requested by {ctx.author}")
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Tell a random joke")
     async def joke(self, ctx):
         await self._defer(ctx)
         data = await joke_api.get_joke()
@@ -112,7 +112,7 @@ class fun(commands.Cog):
             return
         await ctx.send(data["setup"] + "\n" + data["punchline"])
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show the lyrics for a song")
     async def lyrics(self, ctx, artist: str, *, title: str):
         await self._defer(ctx)
         url = f"https://api.lyrics.ovh/v1/{quote(artist)}/{quote(title)}"
@@ -130,7 +130,7 @@ class fun(commands.Cog):
         embed = discord.Embed(title=title, description=lyrics, color=0xA3A3FF)
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Search Wikipedia article titles")
     async def search(self, ctx, *, message: str):
         await self._defer(ctx)
 
@@ -151,7 +151,7 @@ class fun(commands.Cog):
         )
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show a summary of a Wikipedia article")
     async def wiki(self, ctx, *, query: str):
         await self._defer(ctx)
 
@@ -194,7 +194,7 @@ class fun(commands.Cog):
         embed.set_thumbnail(url=random.choice(images) if images else WIKI_LOGO)
         await ctx.send(embed=embed)
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Generate a QR code from text or a link")
     async def qr(self, ctx, *, arg: str):
         def _make_png() -> bytes:
             qr = qrcode.QRCode(
@@ -213,7 +213,7 @@ class fun(commands.Cog):
         png = await asyncio.to_thread(_make_png)
         await ctx.send("Your Qr code:", file=discord.File(io.BytesIO(png), filename="qr.png"))
 
-    @commands.hybrid_command(help="For when plain text just is not enough")
+    @commands.hybrid_command(description="Convert text into regional-indicator emojis")
     async def emojify(self, ctx, *, text: str):
         """Converts the alphabet and spaces into emoji"""
         formatted = re.sub(r"[^A-Za-z ]+", "", text).lower()
@@ -230,7 +230,7 @@ class fun(commands.Cog):
         else:
             await ctx.reply(emojified)
 
-    @commands.hybrid_command(help="Picks a random hex color", aliases=["hex", "colour"])
+    @commands.hybrid_command(aliases=["hex", "colour"], description="Show a colour swatch (random hex if omitted)")
     async def color(self, ctx, inputcolor: str = ""):
         """Randomly picks a color, or displays a hex color"""
 
@@ -262,7 +262,7 @@ class fun(commands.Cog):
         png = await asyncio.to_thread(_png, hexcode.upper())
         await ctx.send(file=discord.File(io.BytesIO(png), filename="color.png"))
 
-    @commands.hybrid_command()
+    @commands.hybrid_command(description="Show a random r/me_irl meme")
     async def me_irl(self, ctx):
         await self._defer(ctx)
         try:
