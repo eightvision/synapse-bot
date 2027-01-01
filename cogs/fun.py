@@ -49,8 +49,18 @@ class fun(commands.Cog):
     async def _send_api_error(self, ctx):
         await ctx.send("Sorry, that service is unavailable right now. Please try again later.")
 
+    async def _defer(self, ctx):
+        """Acknowledge slow slash invocations within Discord's 3s window.
+
+        Without this, commands that fetch from external APIs (wiki, meme,
+        lyrics, ...) fail with 'Unknown interaction' (error 10062).
+        """
+        if ctx.interaction is not None and not ctx.interaction.response.is_done():
+            await ctx.defer()
+
     @commands.hybrid_command()
     async def cat(self, ctx):
+        await self._defer(ctx)
         try:
             data = await _get_json("https://aws.random.cat/meow")
         except Exception:
@@ -75,6 +85,7 @@ class fun(commands.Cog):
         if not settings.reddit_client_id or not settings.reddit_client_secret:
             await ctx.send("Reddit is not configured (REDDIT_CLIENT_ID/SECRET unset).")
             return
+        await self._defer(ctx)
         try:
             url = await asyncio.to_thread(self._fetch_meme_url)
         except Exception:
@@ -90,6 +101,7 @@ class fun(commands.Cog):
 
     @commands.hybrid_command()
     async def joke(self, ctx):
+        await self._defer(ctx)
         data = await joke_api.get_joke()
         if not data:
             await self._send_api_error(ctx)
@@ -98,6 +110,7 @@ class fun(commands.Cog):
 
     @commands.hybrid_command()
     async def lyrics(self, ctx, artist: str, *, title: str):
+        await self._defer(ctx)
         url = f"https://api.lyrics.ovh/v1/{quote(artist)}/{quote(title)}"
         try:
             data = await _get_json(url)
@@ -115,6 +128,8 @@ class fun(commands.Cog):
 
     @commands.hybrid_command()
     async def search(self, ctx, *, message: str):
+        await self._defer(ctx)
+
         def _search():
             results = _wiki().search(message, limit=5)
             pages = getattr(results, "pages", results)  # SearchResults wrapper in wikipedia-api>=0.6
@@ -134,11 +149,21 @@ class fun(commands.Cog):
 
     @commands.hybrid_command()
     async def wiki(self, ctx, *, query: str):
+        await self._defer(ctx)
+
         def _fetch():
             page = _wiki().page(query)
             if not page.exists():
                 return None
-            images = [img.get("url") for img in page.images if img.get("url")]
+            # wikipedia-api>=0.6: page.images is a mapping of title ->
+            # WikipediaImage (use .url); older versions yielded dicts.
+            # Only sample the first few: large pages paginate many requests.
+            values = page.images.values() if isinstance(page.images, dict) else page.images
+            images = []
+            for img in list(values)[:5]:
+                url = img.get("url") if isinstance(img, dict) else getattr(img, "url", None)
+                if url:
+                    images.append(url)
             return page.title, page.summary or page.text[:1000], page.fullurl, images
 
         try:
@@ -152,7 +177,7 @@ class fun(commands.Cog):
                 color=0xE74C3C,
                 description=(
                     "Sorry, there are no Wikipedia articles with this title. "
-                    "Try `b/search <terms>` to find the correct article name."
+                    "Try `/search <terms>` to find the correct article name."
                 ),
             )
             embed.set_thumbnail(url=WIKI_LOGO)
@@ -235,6 +260,7 @@ class fun(commands.Cog):
 
     @commands.hybrid_command()
     async def me_irl(self, ctx):
+        await self._defer(ctx)
         try:
             data = await _get_json("https://meme-api.com/gimme/me_irl")
         except Exception:

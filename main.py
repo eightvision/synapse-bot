@@ -12,6 +12,9 @@ from config import Settings
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # Keep per-request HTTP/Wikipedia chatter out of the bot log.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("wikipediaapi").setLevel(logging.WARNING)
     settings = Settings.from_env()
     if not settings.token:
         raise SystemExit("DISCORD_TOKEN is not set (copy .env.example to .env)")
