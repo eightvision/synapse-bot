@@ -64,7 +64,7 @@ class TicTacToeView(ui.View):
         self.winner: str | None = None
         self.buttons: list[ui.Button] = []
         for idx in range(9):
-            btn = ui.Button(label=_BOARD_EMOJI[None], custom_id=f"ttt-{idx}")
+            btn = ui.Button(label=_BOARD_EMOJI[None], custom_id=f"ttt-{idx}", row=idx // 3)
             btn.callback = self._make_callback(idx)  # type: ignore[method-assign]
             self.add_item(btn)
             self.buttons.append(btn)
