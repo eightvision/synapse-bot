@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 
+from embeds import BRAND_COLOR, apply_footer
+
 def _is_owner(ctx) -> bool:
     """Owner check from settings (OWNER_IDS env); denies when unset."""
     owner_ids = getattr(getattr(ctx.bot, "settings", None), "owner_ids", frozenset())
@@ -14,7 +16,7 @@ class owner(commands.Cog):
     @commands.hybrid_command(description="Owner only: show the legacy help overview")
     @commands.check(_is_owner)
     async def test(self, ctx):
-        embed = discord.Embed(title="Help", description="All commands are listed here")
+        embed = discord.Embed(title="Help", description="All commands are listed here", colour=BRAND_COLOR)
         embed.set_author(name="Synapse", icon_url=self.bot.avatar_url)
         embed.set_thumbnail(url=self.bot.avatar_url)
         embed.add_field(
@@ -28,7 +30,7 @@ class owner(commands.Cog):
             inline=False,
         )
         embed.add_field(name="Information", value="| `whois` |", inline=False)
-        embed.set_footer(text=f"Requested by {ctx.author}")
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
     @commands.hybrid_command(aliases=["server"], help="Info about servers Synapse is in")
@@ -51,10 +53,11 @@ class owner(commands.Cog):
 
     @commands.hybrid_command(description="Show the bot credits")
     async def devs(self, ctx):
-        embed = discord.Embed(title="Credits", description="Thanks to all", color=0x00FFBF)
+        embed = discord.Embed(title="Credits", description="Thanks to all", color=BRAND_COLOR)
         embed.add_field(name="Blue_Screen_of_Death", value="Main Developer", inline=False)
         embed.add_field(name="Manoraj", value="Old Logo designer", inline=False)
         embed.add_field(name="Aditya", value="Api's/Idea", inline=False)
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
 

@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 
+from embeds import BRAND_COLOR, apply_footer
+
 # topic -> usage text (shown for `/help <topic>` and `/help topic:<topic>`)
 TOPICS = {
     "color": "/color hex — or no argument for a random color",
@@ -45,15 +47,16 @@ class help(commands.Cog):
                     f"No help topic `{topic}`. Try one of: {', '.join(sorted(TOPICS))}"
                 )
                 return
-            embed = discord.Embed(color=0x01E477)
+            embed = discord.Embed(color=BRAND_COLOR)
             embed.add_field(name=f"How to use {topic.lower()}", value=text, inline=False)
+            apply_footer(embed, self.bot, ctx.author)
             await ctx.send(embed=embed)
             return
 
         embed = discord.Embed(
             title="Help",
             description="For more info type /help {command name} — or use /help with a topic",
-            color=discord.Colour.purple(),
+            color=BRAND_COLOR,
         )
         embed.set_author(name="Synapse", icon_url=self.bot.avatar_url)
         embed.set_thumbnail(url=self.bot.avatar_url)
@@ -73,7 +76,7 @@ class help(commands.Cog):
             value="| `tictactoe [ttt]` | `rock paper scissor[rps]` | `toss [flip]` |",
             inline=False,
         )
-        embed.set_footer(text=f"Requested by {ctx.author}")
+        apply_footer(embed, self.bot, ctx.author)
         await ctx.send(embed=embed)
 
 

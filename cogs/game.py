@@ -4,6 +4,7 @@ import asyncio
 import discord
 from discord.ext import commands
 from games import tictactoe
+from embeds import BRAND_COLOR
 
 class Game(commands.Cog):
     """Play various Games"""
@@ -41,7 +42,7 @@ class Game(commands.Cog):
         description = []
         for x, option in enumerate(options):
             description += '\n {} {}'.format(reactions[x], option)
-        embed = discord.Embed(title=question, description=''.join(description), color=discord.Colour(0xFF355E))
+        embed = discord.Embed(title=question, description=''.join(description), color=BRAND_COLOR)
         react_message = await ctx.send(embed=embed)
         for reaction in reactions[:len(options)]:
             await react_message.add_reaction(reaction)
